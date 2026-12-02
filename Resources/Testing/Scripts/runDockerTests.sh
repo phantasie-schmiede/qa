@@ -97,8 +97,51 @@ print_summary() {
 # --no-scripts keeps the repository's post-install scripts (npm install,
 # qa sync) out of the test run. A failed restore does not mask the matrix
 # result: it is reported, and composer install can be rerun manually.
+#
+# Before restoring, the vendor dir is wiped when its core major differs from
+# the lock file's: composer loads composer plugins from the pre-install
+# vendor state, so reusing a vendor dir whose class-alias-loader major
+# differs from the target crashes the plugin mid-install (missing
+# CaseSensitiveToken class) - the same guard runTests.sh applies before its
+# update.
 restore_host_install() {
     banner "Host installation (composer install --no-scripts)"
+
+    # shellcheck disable=SC2016  # intentional: the $variables are expanded by PHP, not the shell
+    INSTALLED_CORE="$(php -r '
+        $file = ".Build/vendor/composer/installed.json";
+        if (is_file($file)) {
+            $data = json_decode(file_get_contents($file), true);
+            $packages = is_array($data) ? ($data["packages"] ?? []) : [];
+            foreach ($packages as $package) {
+                if (($package["name"] ?? null) === "typo3/cms-core") {
+                    /*
+                     * Composer records versions with a leading "v" (v13.4.36);
+                     * strip it so the major can be compared with the lock file.
+                     */
+                    echo ltrim($package["version"], "v");
+                    break;
+                }
+            }
+        }
+    ')"
+    # shellcheck disable=SC2016  # intentional: the $variables are expanded by PHP, not the shell
+    LOCK_CORE="$(php -r '
+        $file = "composer.lock";
+        if (is_file($file)) {
+            $data = json_decode(file_get_contents($file), true);
+            $packages = is_array($data) ? array_merge($data["packages"] ?? [], $data["packages-dev"] ?? []) : [];
+            foreach ($packages as $package) {
+                if (($package["name"] ?? null) === "typo3/cms-core") {
+                    echo ltrim($package["version"] ?? "", "v");
+                    break;
+                }
+            }
+        }
+    ')"
+    # A missing or foreign vendor dir is wiped; an empty read never matches,
+    # so the wipe is the fallback.
+    [ "${INSTALLED_CORE%%.*}" = "${LOCK_CORE%%.*}" ] || rm -rf .Build/vendor
 
     if ! composer install --no-scripts --no-interaction; then
         echo "Warning: could not restore the host Composer installation; run composer install manually." >&2

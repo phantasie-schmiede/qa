@@ -234,9 +234,13 @@ dependency changes. Local and Docker runners continue using that snapshot when
 a core switch removes `.Build/vendor`, even if Composer fails to reinstall it.
 Docker uses a stable Compose project name (`psbits-<extension>-tests`, overridable
 with `COMPOSE_PROJECT_NAME`). Its snapshot remains available through container
-cleanup and host dependency restoration, then is removed. A failed host restore
-also fails the command without masking an earlier matrix failure. Do not run
-multiple matrices concurrently in the same repository: they share `.Build/vendor`.
+cleanup and host dependency restoration, then is removed. Before restoring, the
+Docker runner wipes `.Build/vendor` when the installed core major differs from
+the host lock file's (composer loads plugins from the pre-install vendor state,
+so a class-alias-loader major switch mid-install would crash). A failed host
+restore also fails the command without masking an earlier matrix failure. Do not
+run multiple matrices concurrently in the same repository: they share
+`.Build/vendor`.
 
 ## Linting the package itself
 
