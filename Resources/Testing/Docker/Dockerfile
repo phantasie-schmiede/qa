@@ -20,6 +20,7 @@ RUN set -eux; \
     rm -rf /etc/ssl/extra-ca
 
 # Extensions the test matrix needs that the base image does not ship:
+# gd (extension platform requirement, e.g. for image processing),
 # intl (composer requirement), zip (composer requirement),
 # pdo_mysql/pdo_pgsql (functional test databases). mbstring, sqlite3,
 # pdo_sqlite, fileinfo and simplexml are already part of the base image.
@@ -27,12 +28,13 @@ RUN set -eux; \
     apt-get update; \
     apt-get install -y --no-install-recommends \
         git \
+        libgd-dev \
         libicu-dev \
         libmariadb-dev \
         libpq-dev \
         libzip-dev; \
     rm -rf /var/lib/apt/lists/*; \
-    docker-php-ext-install intl zip pdo_mysql pdo_pgsql
+    docker-php-ext-install gd intl zip pdo_mysql pdo_pgsql
 
 RUN set -eux; \
     curl -fsSL https://getcomposer.org/installer -o /tmp/composer-setup.php; \
