@@ -23,6 +23,7 @@ use RecursiveIteratorIterator;
 use RuntimeException;
 use Symfony\Component\Process\Exception\LogicException;
 use Symfony\Component\Process\Process;
+use Throwable;
 use UnexpectedValueException;
 
 use function array_diff;
@@ -298,7 +299,7 @@ final class Application
 
                     return 1;
             }
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             fwrite(STDERR, 'error: ' . $e->getMessage() . "\n");
 
             return 1;

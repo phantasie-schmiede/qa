@@ -125,6 +125,7 @@ final class CsFixerFactory
                     'closure_fn_spacing'       => 'none',
                     'closure_function_spacing' => 'none',
                 ],
+                'global_namespace_import'         => ['import_classes' => true],
                 'method_argument_space'           => [
                     'after_heredoc' => false,
                     'on_multiline'  => 'ensure_fully_multiline',

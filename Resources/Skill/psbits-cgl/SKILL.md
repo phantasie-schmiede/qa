@@ -144,7 +144,9 @@ and called by their short name; a call with a leading backslash
 - Classes, functions and constants are referenced by short name with a
   `use` statement; no `\Vendor\Package\Class` inline. This holds for
   exception classes in `@throws` docblocks too - even global-namespace
-  ones (`use JsonException;`) - and for global functions (see 7).
+  ones (`use JsonException;`) - and for global functions (see 7). A
+  global class is imported as well (`use Throwable;`), so a leading
+  backslash (`catch (\Throwable $e)`) does not occur either.
 - **Name conflict (AI-side only, no fixer/linter)**: when two different
   classes share a short name, import the **longer** FQN plain and give
   the **shorter** FQN a descriptive alias:
@@ -156,9 +158,10 @@ and called by their short name; a call with a leading backslash
 
   (Both conflict states are stable fixed points of the tooling, so
   `lint:php` never fights the alias - keep it for readability.)
-- Tooling: `fully_qualified_strict_types` (`import_symbols: true`) plus
-  `no_unused_imports` and `ordered_imports` (alpha; class, function,
-  const groups).
+- Tooling: `fully_qualified_strict_types` (`import_symbols: true`) for
+  namespaced classes, `global_namespace_import` (`import_classes: true`)
+  for global-namespace classes, plus `no_unused_imports` and
+  `ordered_imports` (alpha; class, function, const groups).
 
 ### 9. Class element order
 

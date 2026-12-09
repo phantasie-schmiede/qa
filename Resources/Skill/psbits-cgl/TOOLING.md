@@ -104,3 +104,16 @@ maintained as `PERFORMANCE_FUNCTIONS` in
 `src/PhpCsFixer/Fixer/FunctionImportsFixer.php` of `psbits/qa`. When
 you import a new global function in an extension, add its name to that
 list.
+
+## The global class imports
+
+The `global_namespace_import` rule (`import_classes: true` in the shared
+configuration) imports the global-namespace classes: a reference with a
+leading backslash (`new \DateTime()`, `catch (\Throwable $e)`,
+`@throws \Exception`) becomes the short name plus a `use` statement
+(`use DateTime;`). Functions and constants stay untouched - the
+`PSBits/function_imports` fixer owns the functions (see `SKILL.md`, 7).
+A file without a namespace keeps its backslashes (there is nothing to
+import), and a short name another import already occupies leaves the
+reference as it is - resolve such a spot by hand (see the name conflict
+rule in `SKILL.md`, 8).
