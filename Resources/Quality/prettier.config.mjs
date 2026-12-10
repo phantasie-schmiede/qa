@@ -15,7 +15,8 @@ const config = {
             files: ["*.xml", "*.xlf"],
             options: {
                 parser: "xml",
-                xmlSortAttributesByKey: true
+                xmlSortAttributesByKey: true,
+                xmlWhitespaceSensitivity: "preserve"
             }
         }
     ],

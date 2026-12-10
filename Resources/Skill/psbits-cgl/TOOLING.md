@@ -4,30 +4,25 @@ How the `psbits/qa` tooling that enforces the CGL rules actually works.
 The rules themselves live in `SKILL.md`.
 
 Everything lives in the `psbits/qa` package (`.Build/vendor/psbits/qa/`),
-not in the repository (see the `psbits-qa` skill for the layout).
+not in the repository (see the `psbits-qa` skill for the layout and for
+how `qa sync` manages the scripts in the caller repository).
 
 ## The commands
 
 - `composer lint:all` - the QA gate: `analyze:php` (PHPStan with the
   shared baseline incl. the `psbits.throwsDocblock` rule and the
-  marker-aware `psbits.throwsThrowable` rule, which takes the built-in
-  `throws.notThrowable` check's place - that check sees the installed
-  core only, while the docblock carries the union of all supported
-  core majors), `lint:xlf`, `lint:php` (the shared phpTools runner: the
-  php-cs-fixer dry-run with all the `PSBits/*` fixers plus
-  PHP_CodeSniffer with the Slevomat control-structure spacing rule, see
-  `SKILL.md`, 15), yaml/typoscript/class linters.
+  marker-aware `psbits.throwsThrowable` rule), `lint:xlf`, `lint:php`
+  (the shared phpTools runner: the php-cs-fixer dry-run with all the
+  `PSBits/*` fixers plus PHP_CodeSniffer with the Slevomat
+  control-structure spacing rule, see `SKILL.md`, 15), the yaml/
+  typoscript/class linters.
 - `composer fix:all` - applies the fixes in this order: `fix:classes`,
-  `fix:composer` (the composer.json normalization), `fix:htmlxml`,
-  `fix:json` (Prettier for the package.json), `fix:throws` (the
-  @throws full-matrix loop, which writes short names + the missing
-  `use` statements itself), `fix:xlf`, `fix:php` (the shared phpTools
-  runner: the PHP_CodeSniffer autofix for the Slevomat
-  control-structure spacing rule - it adjusts the blank lines around
-  block control structures only, no indentation - followed by the
-  php-cs-fixer run, which normalizes the docblock and import layout the
-  other fixers wrote; what its fixers do is documented in `SKILL.md`,
-  2, 7, 8 and 13, and the Slevomat rule in 15).
+  `fix:composer`, `fix:htmlxml`, `fix:json`, `fix:throws` (writes the
+  short names + the missing `use` statements itself), `fix:xlf`,
+  `fix:php` (the PHP_CodeSniffer autofix - blank lines around block
+  control structures only, no indentation - followed by the php-cs-fixer
+  run, which normalizes the docblock and import layout the other fixers
+  wrote; see `SKILL.md`, 2, 7, 8 and 13).
 - `composer fix:throws` / `composer lint:xlf` / `composer fix:xlf` - the
   individual commands (`.Build/bin/qa throws-fix|check|fix`).
 - After `fix:all`, always run `lint:all` and the test suites; a green
@@ -88,13 +83,9 @@ no import, an already imported one is reused, and a colliding short
 name gets a descriptive alias (last non-generic namespace segment +
 class name, e.g. `ConsoleInvalidArgumentException` - see the name
 conflict rule in `SKILL.md`, 8). Every rewritten docblock follows the
-house layout on its own (see `SKILL.md`, 13: description, one blank
-star line, the tags sorted by name - `@todo` first, then alphabetical
-- without blank lines in between); `fix:all` still runs `fix:throws`
-before `fix:php`, which then only normalizes import order and
-whitespace. The `use`
-statements the merge orphans are left on purpose: `fix:php` drops
-them with `no_unused_imports` (or `lint:php` reports them until then).
+house layout (see `SKILL.md`, 13). The `use` statements the merge
+orphans are left on purpose: `fix:php` drops them with
+`no_unused_imports` (or `lint:php` reports them until then).
 
 ## The PERFORMANCE_FUNCTIONS list
 
@@ -117,3 +108,26 @@ A file without a namespace keeps its backslashes (there is nothing to
 import), and a short name another import already occupies leaves the
 reference as it is - resolve such a spot by hand (see the name conflict
 rule in `SKILL.md`, 8).
+
+## The XML and XLIFF formatting
+
+The `lint:htmlxml` / `fix:htmlxml` npm scripts run the shared Prettier
+runner (`Resources/Quality/prettier.mjs`) with the shared configuration
+(`Resources/Quality/prettier.config.mjs`) over the Prettier scope: the
+XML plugin formats `*.xml` and `*.xlf` (and the html templates) with one
+tag per line, one attribute per line, sorted attributes and 4-space
+indentation (see `SKILL.md`, 16).
+
+The configuration sets `xmlWhitespaceSensitivity: "preserve"` for the XML
+files. The plugin default `strict` treats every whitespace as semantic:
+a compact or tab-indented file passes the check as it is, and the layout
+would never be enforced. `preserve` normalises the markup - one tag per
+line, spaces instead of tabs - and keeps the whitespace of the text
+nodes: the translation content of `<source>` and `<target>` stays
+exactly as written, and the blank lines between items survive (the xlf
+sorter carries them along). An element whose content is pure whitespace
+collapses to an empty element (`<source> </source>` becomes
+`<source />`) - whitespace-only translations do not survive a fix run.
+Repositories pick the configuration up with the next psbits/qa update:
+files that the strict default tolerated (compact, tab-indented) then
+fail `lint:htmlxml` once, until `fix:htmlxml` normalises them.

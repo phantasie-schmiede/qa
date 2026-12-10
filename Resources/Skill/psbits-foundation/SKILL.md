@@ -1,6 +1,6 @@
 ---
 name: psbits-foundation
-description: PSBits Foundation 4 integration reference for PSBits TYPO3 extensions - why there are no TCA files and usually no ext_tables.sql (both are generated from model attributes), how plugins/modules/page types are registered in ExtensionInformation.php, default language label file paths and key conventions, and auto-registration file locations (FlexForms, TypoScript, TSconfig, icons). Use when working in any PSBits extension that depends on psbits/foundation, when a file expected from a standard TYPO3 layout is missing, when adding a domain model, plugin, module or language label, or before deciding that a missing file must be created or "repaired".
+description: PSBits Foundation 4 integration reference for PSBits TYPO3 extensions - why TCA and ext_tables.sql are generated from model attributes instead of shipped as files, how plugins/modules/page types register in ExtensionInformation.php, default language label paths and key conventions, and auto-registration locations. Use when working in any PSBits extension that depends on psbits/foundation, when a file expected from a standard TYPO3 layout is missing, or before deciding that a missing file must be created or "repaired".
 ---
 
 # PSBits Foundation 4 integration
@@ -113,14 +113,11 @@ Files in these locations are picked up automatically - no registration code:
 ## Do not "repair"
 
 The following are intentional states of a foundation-based repo - do not
-create, "fix" or delete them:
-
-- missing `Configuration/TCA/<table>.php` for own domain models
-- missing `ext_tables.sql` (unless the repo documents a legacy/override reason)
-- missing `ext_localconf.php` registration code
-- missing `Configuration/Icons.php`
-- a nearly empty `Configuration/Backend/Modules.php` (it is a thin wrapper by
-  design)
+create, "fix" or delete them: the missing `Configuration/TCA/<table>.php`
+files for own domain models, the missing `ext_tables.sql` (unless the repo
+documents a legacy/override reason), the missing `ext_localconf.php`
+registration code, the missing `Configuration/Icons.php` and the nearly
+empty `Configuration/Backend/Modules.php` (a thin wrapper by design).
 
 If a model's table or TCA seems to be missing at runtime, the problem is in
 the attributes, the boot process, or the package state - see the

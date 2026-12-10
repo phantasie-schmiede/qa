@@ -1,6 +1,6 @@
 ---
 name: psbits-v14-compat
-description: Reference for TYPO3 v13.4 and v14.3 dual compatibility in PSBits extensions - TCA configuration, Extbase models and localization, event listeners, FlexForm setup, the Functional testing framework, PHPStan docblocks, @throws divergence between core majors, Fluid 5. Use when writing or reviewing code that must run on both TYPO3 major versions, when upgrading to v14, when debugging v13/v14 behavior differences, or when defining TCA or functional tests.
+description: Reference for TYPO3 v13.4 and v14.3 dual compatibility in PSBits extensions - TCA configuration, Extbase localization, event listeners, FlexForm setup, the Functional testing framework, PHPStan docblocks, @throws divergence between core majors, Fluid 5. Use when writing or reviewing code that must run on both TYPO3 major versions, when upgrading to v14, or when debugging v13/v14 behavior differences.
 ---
 
 # PSBits v13.4/v14.3 Dual Compatibility
@@ -59,38 +59,31 @@ against both core versions.
 
 ## `@throws` divergence between core majors
 
-A version-gated code path can throw different exceptions on the
-different core majors - which is why the CGL `@throws` rule documents
-a superset of all majors instead of the exceptions of the installed
-core. The full rule (union semantics, `// t3:N` marker syntax) lives
-in the `psbits-cgl` skill, rule 3, and the `fix:throws` mechanics in
-its tooling file. What is specific to dual compatibility here: the
-shared baseline ignores PHPStan's built-in `throws.notThrowable`
-check (it validates the combined `@throws` type against the installed
-core only and would report a single-major line naming a class the
-other core provides); the marker-aware `psbits.throwsThrowable` rule
-takes its place and reads the installed major from
-`.Build/vendor/composer/installed.json` - when it cannot be
-determined, every marker is tolerated. A resolvable non-Throwable, an
-unmarked missing class, and a marker for the installed major itself
-are still errors.
+A version-gated code path can throw different exceptions on the different core majors - which
+is why the CGL `@throws` rule documents the union of all majors instead of the exceptions of
+the installed core (see the `psbits-cgl` skill, rule 3, and its `TOOLING.md` for the
+`fix:throws` mechanics). Dual-compatibility specifics: the shared baseline ignores PHPStan's
+built-in `throws.notThrowable` check; the marker-aware `psbits.throwsThrowable` rule takes its
+place and reads the installed major from `.Build/vendor/composer/installed.json` - when it
+cannot be determined, every marker is tolerated. A resolvable non-Throwable, an unmarked
+missing class and a marker for the installed major itself remain errors.
 
 ## Extbase localization
 
 - `ExtbaseLocalizationUtility::translate()` throws `InvalidArgumentException` when
   `$extensionName` is empty and the key is not a fully qualified `LLL:` key - in v13.4 **and**
-  v14. Wrapper methods around it must document this with `@throws InvalidArgumentException`,
-  including every further static delegating wrapper, because explicit `@throws` docblocks
-  override PHPStan's inference from the method body.
+  v14. Wrapper methods around it must document this with `@throws InvalidArgumentException`
+  (see PHPStan pitfalls).
 
 ## PHPStan pitfalls
 
 - The PSBits PHPStan setups run level 6 with `paths: Classes + Tests/Unit` only; vendor bodies
   are not analyzed. Exceptions thrown by core methods are therefore only visible to the
   analyser through `@throws` docblocks on own wrapper methods.
-- An explicit `@throws` list on a method overrides throwables inferred from its body. When a
-  wrapper delegates to a method that throws additional exceptions, extend the wrapper's
-  `@throws` list instead of relying on inference.
+- An explicit `@throws` list on a method overrides throwables inferred from its body - the
+  docblock is the contract, not a summary. When a wrapper delegates to a method that throws
+  additional exceptions, extend the wrapper's `@throws` list (every further static delegating
+  wrapper included) instead of relying on inference.
 
 ## Fluid 5
 

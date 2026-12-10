@@ -55,12 +55,10 @@ Tooling: `PSBits/empty_comments` (php-cs-fixer).
 - Abstract and interface methods have no body; their `@throws` is a
   contract and is not checked.
 - Tooling: the `psbits.throwsDocblock` PHPStan rule (shared baseline,
-  `exceptions.implicitThrows: false`) reports every missing line, the
-  marker-aware `psbits.throwsThrowable` rule validates every `@throws`
-  type against Throwable (taking the built-in `throws.notThrowable`
-  check's place, ignored in the shared baseline); `composer fix:throws`
-  rewrites the docblocks against the full major matrix, writes the
-  markers, and drops the lines no major sees (see `TOOLING.md`).
+  `exceptions.implicitThrows: false`) reports every missing line; the
+  marker-aware `psbits.throwsThrowable` rule validates the `@throws`
+  types; `composer fix:throws` rewrites the docblocks against the full
+  major matrix (see `TOOLING.md`).
 
 ### 4. `@param` / `@return` only carry what the type hints cannot
 
@@ -76,36 +74,32 @@ Tooling: `no_superfluous_phpdoc_tags` (php-cs-fixer).
   case-insensitively.
 - **Array keys**: in every array literal whose keys are string
   literals, the keys are sorted case-insensitively. Tooling:
-   `PSBits/alphabetical_array_keys` (php-cs-fixer, risky because insertion
-   order is observable). Arrays with dynamic keys or side-effect-carrying
-   values (including property reads and calls inside nested arrays) are
-   left alone by the tooling - do not reorder them by hand either.
-   Escaped and integer-like string keys are conservatively skipped, as
-   are duplicate keys. Two per-array exceptions are
-  declared with a directive in a comment between the opening bracket
-  and the first item (the directive applies to the marked array only,
-  nested arrays keep the default):
+  `PSBits/alphabetical_array_keys` (php-cs-fixer, risky because insertion
+  order is observable). Arrays with dynamic keys or side-effect-carrying
+  values (property reads, calls) are left alone by the tooling - do not
+  reorder them by hand either; escaped and integer-like string keys and
+  duplicates are skipped. Two per-array exceptions are declared with a
+  directive comment between the opening bracket and the first item (the
+  directive applies to the marked array only, nested arrays keep the
+  default):
 
-  - `// PSBits/alphabetical_array_keys=off` - the array is excluded
-    from the sort because the item order is part of the semantics
-    (e.g. sorting configurations); the reason may follow the directive
-    on the same line.
-  - `// PSBits/alphabetical_array_keys=values` - the items are sorted
-    by their values instead of the keys: the keys may then be string
-    or integer literals, and every value must be a statically
-    evaluable literal (numbers, strings, true, false, null, nested
-    literal arrays). The order is the natural value order (null,
-    false, true, numbers, strings, arrays; strings
-     case-insensitive); equal values fall back to the key order.
-     Escaped strings and numeric spellings other than plain decimal
-     literals (e.g. hexadecimal, octal or digit separators) are skipped
-     rather than evaluated by casting their source text.
+  - `// PSBits/alphabetical_array_keys=off` - the item order is part of
+    the semantics (e.g. sorting configurations); the reason may follow
+    the directive on the same line.
+  - `// PSBits/alphabetical_array_keys=values` - the items are sorted by
+    their values instead of the keys: keys may then be string or integer
+    literals, every value must be a statically evaluable literal
+    (numbers, strings, true, false, null, nested literal arrays), the
+    order is the natural value order (null, false, true, numbers,
+    strings, arrays; strings case-insensitive) and equal values fall
+    back to the key order. Escaped strings and numeric spellings other
+    than plain decimal literals are skipped rather than evaluated.
 - **JSON keys**: same order as array keys (JSON that lives in PHP files
   is an array; in standalone `.json` files apply the rule when writing)
   - with two tool-managed exceptions: `composer.json` follows the
-  canonical key order of `ergebnis/composer-normalize`
-  (`lint:composer` / `fix:composer`), and `package.json` carries the
-  Prettier format (2-space indentation, the key order as generated).
+    canonical key order of `ergebnis/composer-normalize`
+    (`lint:composer` / `fix:composer`), and `package.json` carries the
+    Prettier format (2-space indentation, the key order as generated).
 - **XLIFF `trans-unit` and `group` ids**: within each `<body>` the
   `<trans-unit>` and `<group>` elements are sorted by their `id`
   attribute (case-insensitive, numbers compared naturally); the
@@ -208,24 +202,21 @@ flag, so a malformed payload or an unencodable value fails with a
 
 ### 13. Method docblocks are description, blank line, sorted tags
 
-The docblock of a method or function carries the description first, then
-one blank star line, then the tags as one block without blank lines in
-between: the tags are sorted by tag name - `@todo` first, then all the
-other tags in alphabetical order, a `phpstan-`/`psalm-` variant
-directly after its base tag (the full list is the `phpdoc_order`
-configuration in `src/Quality/CsFixerFactory.php`) - the `@param`
-lines keep their parameter order, the `@throws` lines keep their
-name-sorted order (see 3), and the multiple `@method`, `@property`,
-`@property-read`, `@property-write` and `@mixin` lines are sorted by
-their value (not their type). No blank star line stands directly after
-the opening `/**` or directly before the closing `*/`, and a
-description line never starts with `@` (the tooling would parse it as
-a tag).
-Tooling: `composer fix:throws` rewrites the docblocks to this layout,
-`phpdoc_order` (the tag order), `phpdoc_order_by_value` (the
-value-sorted lines) and `phpdoc_separation` (php-cs-fixer) enforce it
-in `lint:php` / `fix:php`, and `PSBits/empty_comments` drops the stray
-blank star lines and the empty shells they leave behind.
+The docblock of a method or function carries the description first,
+then one blank star line, then the tags as one block without blank
+lines in between: sorted by tag name - `@todo` first, then alphabetical,
+a `phpstan-`/`psalm-` variant directly after its base tag (the full list
+is the `phpdoc_order` configuration in `src/Quality/CsFixerFactory.php`)
+- the `@param` lines keep their parameter order, the `@throws` lines
+keep their name-sorted order (see 3), and the multiple `@method`,
+`@property`, `@property-read`, `@property-write` and `@mixin` lines are
+sorted by their value. No blank star line stands directly after the
+opening `/**` or directly before the closing `*/`, and a description
+line never starts with `@` (the tooling would parse it as a tag).
+Tooling: `composer fix:throws` rewrites the docblocks to this layout;
+`phpdoc_order`, `phpdoc_order_by_value` and `phpdoc_separation`
+(php-cs-fixer) enforce it; `PSBits/empty_comments` drops stray blank
+star lines and the empty shells they leave behind.
 
 ### 14. Comments are complete English sentences
 
@@ -242,24 +233,43 @@ AI-side only - no tool enforces comment grammar.
 
 A block control structure - `if` (with its `elseif` / `else` arms),
 `do`, `while`, `for`, `foreach`, `switch`, `case`, `default` and `try`
-(with its `catch` / `finally` blocks) - stands apart from the
-statements around it: exactly one blank line before it and exactly one
-blank line after it, except at the edges of its scope (the first
-statement of a method, constructor or block needs no blank line before,
-the last one none after). The arms of one structure stay together -
-no blank line between `if` / `elseif` / `else` or between `try` /
-`catch` / `finally` (they are a single structure), and inside a
-`switch` each `case` / `default` block is separated from the next by
-exactly one blank line, including after a closing jump statement
-(`break`, `continue`, `return`). Standalone comment lines keep their
-position; the blank line counts the lines between the structures, not
-the comments.
+(with its `catch` / `finally` blocks) - stands apart from the statements
+around it: exactly one blank line before it and exactly one blank line
+after it, except at the edges of its scope (the first statement of a
+method, constructor or block needs no blank line before, the last one
+none after). The arms of one structure stay together - no blank line
+between `if` / `elseif` / `else` or between `try` / `catch` / `finally`
+- and inside a `switch` each `case` / `default` block is separated from
+the next by exactly one blank line, including after a closing jump
+statement (`break`, `continue`, `return`). Standalone comment lines keep
+their position; the blank line counts the lines between the structures,
+not the comments.
 Tooling: PHP_CodeSniffer with the
 `SlevomatCodingStandard.ControlStructures.BlockControlStructureSpacing`
-rule in its default configuration (shared ruleset
-`Resources/Quality/phpcs.xml`, repository shim
-`Build/Quality/.phpcs.xml.dist`); the rule runs behind `composer
-lint:php` (report) and `composer fix:php` (fix) via the shared phpTools
-runner - in fix mode the PHP_CodeSniffer autofix runs before the
-PHP-CS-Fixer run, and the fixer adjusts the blank lines only
-(indentation and the other formatting stay with the PHP-CS-Fixer run).
+rule (shared ruleset `Resources/Quality/phpcs.xml`, repository shim
+`Build/Quality/.phpcs.xml.dist`) behind `composer lint:php` / `fix:php`;
+inside `fix:php` the PHP_CodeSniffer autofix runs before the
+PHP-CS-Fixer run, which adjusts the blank lines only (see `TOOLING.md`
+for the tool ownership).
+
+### 16. XML and XLIFF are formatted by Prettier
+
+Every `*.xml` and `*.xlf` file in the Prettier scope (`Classes`,
+`Configuration`, `Resources`, `Tests`) is formatted by Prettier with the
+XML plugin: one tag per line, one attribute per line when an element
+carries several of them (a single attribute stays inline), the attributes
+sorted by key, and 4-space indentation - compact one-line writings and
+tab indentation are normalised away. The same run formats the html
+templates of the scope.
+
+- The markup is normalised around the text, never the text itself: the
+  whitespace of the XLIFF text nodes is sensitive
+  (`xmlWhitespaceSensitivity: "preserve"`), leading and trailing spaces
+  and line breaks inside `<source>` and `<target>` survive a fix run
+  unchanged, and the blank lines between items are kept (the xlf sorter
+  carries them along, see 5).
+- An element whose content is pure whitespace collapses to an empty
+  element (`<source> </source>` becomes `<source />`) - a whitespace-only
+  translation does not survive the formatter.
+- Tooling: `lint:htmlxml` / `fix:htmlxml` (the shared Prettier runner -
+  see `TOOLING.md`).
