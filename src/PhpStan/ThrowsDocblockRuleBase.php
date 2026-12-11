@@ -178,7 +178,10 @@ abstract class ThrowsDocblockRuleBase implements MultipleNodeTypesRule
             }
 
             foreach ($tagValues as $tagValue) {
-                $names = [...$names, ...$this->objectClassNames($this->typeNodeResolver->resolve($tagValue->type, $nameScope))];
+                $names = [
+                    ...$names,
+                    ...$this->objectClassNames($this->typeNodeResolver->resolve($tagValue->type, $nameScope)),
+                ];
             }
         }
 
@@ -262,7 +265,10 @@ abstract class ThrowsDocblockRuleBase implements MultipleNodeTypesRule
                 continue;
             }
 
-            $names = [...$names, ...$this->objectClassNames($point->getType())];
+            $names = [
+                ...$names,
+                ...$this->objectClassNames($point->getType()),
+            ];
         }
 
         return $names;

@@ -130,8 +130,14 @@ final class TypedConstantFixer extends AbstractFixer
                 }
 
                 $tokens->insertAt($nameIndex, [
-                    new Token([T_STRING, $type]),
-                    new Token([T_WHITESPACE, ' ']),
+                    new Token([
+                        T_STRING,
+                        $type,
+                    ]),
+                    new Token([
+                        T_WHITESPACE,
+                        ' ',
+                    ]),
                 ]);
                 $fixed = true;
 
@@ -253,7 +259,10 @@ final class TypedConstantFixer extends AbstractFixer
                 return null;
             }
 
-            $values[] = ['end' => $valueEnd, 'start' => $valueStart];
+            $values[] = [
+                'end'   => $valueEnd,
+                'start' => $valueStart,
+            ];
         }
 
         $start = $constIndex;
@@ -261,7 +270,12 @@ final class TypedConstantFixer extends AbstractFixer
         while (true) {
             $prev = $tokens->getPrevMeaningfulToken($start);
 
-            if (null === $prev || !$tokens[$prev]->isGivenKind([T_PUBLIC, T_PROTECTED, T_PRIVATE, T_FINAL])) {
+            if (null === $prev || !$tokens[$prev]->isGivenKind([
+                T_PUBLIC,
+                T_PROTECTED,
+                T_PRIVATE,
+                T_FINAL,
+            ])) {
                 break;
             }
 
@@ -342,7 +356,10 @@ final class TypedConstantFixer extends AbstractFixer
             }
 
             if ($token->isGivenKind(T_STRING)) {
-                if (in_array($token->getContent(), ['true', 'false'], true)) {
+                if (in_array($token->getContent(), [
+                    'true',
+                    'false',
+                ], true)) {
                     return 'bool';
                 }
 

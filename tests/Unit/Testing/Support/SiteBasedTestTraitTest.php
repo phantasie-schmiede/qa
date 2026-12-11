@@ -21,7 +21,10 @@ final class SiteBasedTestTraitTest extends TestCase
     public function testBuildSiteConfigurationReturnsTheSiteMap(): void
     {
         self::assertSame(
-            ['base' => '/', 'rootPageId' => 42],
+            [
+                'base'       => '/',
+                'rootPageId' => 42,
+            ],
             $this->createCarrier()->build(42, '/'),
         );
     }

@@ -28,7 +28,11 @@ final class CsFixerConfigTest extends TestCase
     {
         $this->root = sys_get_temp_dir() . '/psbits-qa-csfixer-' . bin2hex(random_bytes(6));
 
-        foreach (['Classes', 'Configuration', 'Tests'] as $directory) {
+        foreach ([
+            'Classes',
+            'Configuration',
+            'Tests',
+        ] as $directory) {
             mkdir($this->root . '/' . $directory, 0755, true);
             file_put_contents($this->root . '/' . $directory . '/' . $directory . '.php', "<?php\n");
         }
@@ -52,7 +56,11 @@ final class CsFixerConfigTest extends TestCase
         mkdir($this->root . '/Tests/Fixtures', 0755, true);
         file_put_contents($this->root . '/Tests/Fixtures/Expected.php', "<?php\n");
         chdir($this->root);
-        $config = CsFixerFactory::create(['Classes', 'Configuration', 'Tests'], ['Tests/Fixtures']);
+        $config = CsFixerFactory::create([
+            'Classes',
+            'Configuration',
+            'Tests',
+        ], ['Tests/Fixtures']);
 
         $files = [];
 
@@ -109,11 +117,17 @@ final class CsFixerConfigTest extends TestCase
         self::assertArrayHasKey('PSBits/class_phpdoc_cleanup', $rules);
         self::assertArrayHasKey('PSBits/empty_comments', $rules);
         self::assertArrayHasKey('PSBits/function_imports', $rules);
+        self::assertArrayHasKey('PSBits/multiline_arrays', $rules);
         self::assertArrayHasKey('PSBits/property_names_alignment', $rules);
         self::assertArrayHasKey('PSBits/typed_constant', $rules);
         self::assertArrayHasKey('concat_space', $rules);
         self::assertSame(
-            ['array_destructuring', 'arrays', 'arguments', 'parameters'],
+            [
+                'array_destructuring',
+                'arrays',
+                'arguments',
+                'parameters',
+            ],
             $rules['trailing_comma_in_multiline']['elements'],
         );
         self::assertTrue($rules['array_indentation']);

@@ -253,7 +253,14 @@ final class ThrowsFixer
                 $this->environments[$majorMinor] = new ThrowsAnalysisEnvironment($this->repoRoot, $workspace . '/' . $majorMinor);
                 $this->switchToCore($majorMinor);
                 $this->activeEnvironment()->prepare($majorMinor, $workspace . '/tooling');
-                $this->composer(['update', '-W', '--no-scripts', '--no-interaction', '--no-progress', '--prefer-dist']);
+                $this->composer([
+                    'update',
+                    '-W',
+                    '--no-scripts',
+                    '--no-interaction',
+                    '--no-progress',
+                    '--prefer-dist',
+                ]);
                 $installed = json_decode((string) file_get_contents($this->activeEnvironment()->root . '/.Build/vendor/composer/installed.json'), true);
                 $versions  = array_column($installed['packages'] ?? [], 'version', 'name');
 
@@ -332,7 +339,10 @@ final class ThrowsFixer
         $stderr  = $process['stderr'];
 
         // PHPStan uses 1 for findings; other statuses indicate a failed analysis.
-        if (!in_array($process['code'], [0, 1], true)) {
+        if (!in_array($process['code'], [
+            0,
+            1,
+        ], true)) {
             throw new RuntimeException('phpstan failed: ' . trim($stderr ?: substr($output, -400)));
         }
 
@@ -406,7 +416,10 @@ final class ThrowsFixer
             }
         }
 
-        return ['fixed' => $fixed, 'skipped' => $skipped];
+        return [
+            'fixed'   => $fixed,
+            'skipped' => $skipped,
+        ];
     }
 
     /**
@@ -416,7 +429,10 @@ final class ThrowsFixer
      */
     private function composer(array $arguments): void
     {
-        $this->exec(['composer', ...$arguments]);
+        $this->exec([
+            'composer',
+            ...$arguments,
+        ]);
     }
 
     /**
@@ -603,7 +619,11 @@ final class ThrowsFixer
             ], timeout: null);
             $process->run();
 
-            return ['stdout' => $process->getOutput(), 'stderr' => $process->getErrorOutput(), 'code' => $process->getExitCode()];
+            return [
+                'stdout' => $process->getOutput(),
+                'stderr' => $process->getErrorOutput(),
+                'code'   => $process->getExitCode(),
+            ];
         } catch (ExceptionInterface $exception) {
             throw new RuntimeException('could not run ' . $command[0] . ': ' . $exception->getMessage(), 0, $exception);
         }

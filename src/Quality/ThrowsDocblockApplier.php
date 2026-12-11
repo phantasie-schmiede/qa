@@ -236,7 +236,11 @@ final class ThrowsDocblockApplier
             ++$i;
         }
 
-        return [$out, $blockOpen, $string];
+        return [
+            $out,
+            $blockOpen,
+            $string,
+        ];
     }
 
     /**
@@ -290,7 +294,10 @@ final class ThrowsDocblockApplier
         $content = file_get_contents($filePath);
 
         if (false === $content) {
-            return ['fixed' => 0, 'skipped' => [$filePath . ': unreadable']];
+            return [
+                'fixed'   => 0,
+                'skipped' => [$filePath . ': unreadable'],
+            ];
         }
 
         $lines              = explode("\n", $content);
@@ -345,7 +352,11 @@ final class ThrowsDocblockApplier
              * sets that resolve to the same signature into one edit.
              */
             if (!isset($bySignature[$candidate[0]])) {
-                $bySignature[$candidate[0]] = ['candidate' => $candidate, 'markers' => [], 'names' => []];
+                $bySignature[$candidate[0]] = [
+                    'candidate' => $candidate,
+                    'markers'   => [],
+                    'names'     => [],
+                ];
             }
 
             $bySignature[$candidate[0]]['names']   = array_merge($bySignature[$candidate[0]]['names'], $target['names']);
@@ -398,7 +409,10 @@ final class ThrowsDocblockApplier
         }
 
         if ([] === $edits) {
-            return ['fixed' => 0, 'skipped' => $skipped];
+            return [
+                'fixed'   => 0,
+                'skipped' => $skipped,
+            ];
         }
 
         usort($edits, static fn(array $a, array $b): int => $b[0] <=> $a[0]);
@@ -418,7 +432,10 @@ final class ThrowsDocblockApplier
             throw new RuntimeException('could not write ' . $filePath);
         }
 
-        return ['fixed' => count($edits), 'skipped' => $skipped];
+        return [
+            'fixed'   => count($edits),
+            'skipped' => $skipped,
+        ];
     }
 
     /**
@@ -535,7 +552,11 @@ final class ThrowsDocblockApplier
 
         $block[] = $indent . ' */';
 
-        return [$position, $position - 1, $block];
+        return [
+            $position,
+            $position - 1,
+            $block,
+        ];
     }
 
     /**
@@ -644,7 +665,10 @@ final class ThrowsDocblockApplier
                 ++$position;
             }
 
-            array_splice($lines, $position, 0, [...$importLines, '']);
+            array_splice($lines, $position, 0, [
+                ...$importLines,
+                '',
+            ]);
 
             return $lines;
         }
@@ -652,7 +676,10 @@ final class ThrowsDocblockApplier
         $position = $lastUse + 1;
         $payload  = 1 === preg_match('/^\s*$/', $lines[$position] ?? '')
             ? $importLines
-            : [...$importLines, ''];
+            : [
+                ...$importLines,
+                '',
+            ];
 
         array_splice($lines, $position, 0, $payload);
 
@@ -789,7 +816,10 @@ final class ThrowsDocblockApplier
         array $names,
     ): array {
         if ([] === $names) {
-            return ['display' => [], 'lines' => []];
+            return [
+                'display' => [],
+                'lines'   => [],
+            ];
         }
 
         $display = [];
@@ -874,7 +904,10 @@ final class ThrowsDocblockApplier
 
         usort($importLines, 'strcasecmp');
 
-        return ['display' => $display, 'lines' => $importLines];
+        return [
+            'display' => $display,
+            'lines'   => $importLines,
+        ];
     }
 
     /**
@@ -1000,7 +1033,10 @@ final class ThrowsDocblockApplier
         $throwEntries = [];
 
         foreach ($names as $name) {
-            $throwEntries[] = [$imports['display'][$name], $markers[$name] ?? null];
+            $throwEntries[] = [
+                $imports['display'][$name],
+                $markers[$name] ?? null,
+            ];
         }
 
         usort($throwEntries, static fn(array $a, array $b): int => strcasecmp($a[0], $b[0]));
@@ -1022,7 +1058,11 @@ final class ThrowsDocblockApplier
         });
 
         if ([] === $description && [] === $tagChunks) {
-            return [$docStart, $end, []];
+            return [
+                $docStart,
+                $end,
+                [],
+            ];
         }
 
         $block = [$lines[$docStart]];
@@ -1043,7 +1083,11 @@ final class ThrowsDocblockApplier
 
         $block[] = $lines[$docEnd];
 
-        return [$docStart, $end, $block];
+        return [
+            $docStart,
+            $end,
+            $block,
+        ];
     }
 
     /**
@@ -1117,7 +1161,11 @@ final class ThrowsDocblockApplier
             break;
         }
 
-        return [$docStart, $docEnd, $attributeTop];
+        return [
+            $docStart,
+            $docEnd,
+            $attributeTop,
+        ];
     }
 
     /**
@@ -1179,7 +1227,11 @@ final class ThrowsDocblockApplier
                     $diff = abs($index + 1 - $target['line']);
 
                     if (null === $best || $diff < $best[0] || ($diff === $best[0] && $index < $best[1])) {
-                        $best = [$diff, $index, $match[1]];
+                        $best = [
+                            $diff,
+                            $index,
+                            $match[1],
+                        ];
                     }
                 }
 
@@ -1203,6 +1255,9 @@ final class ThrowsDocblockApplier
             }
         }
 
-        return null === $best ? null : [$best[1], $best[2]];
+        return null === $best ? null : [
+            $best[1],
+            $best[2],
+        ];
     }
 }

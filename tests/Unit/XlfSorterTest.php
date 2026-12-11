@@ -42,16 +42,37 @@ final class XlfSorterTest extends TestCase
      */
     public function testApplyMovesGroupBeforeUnitsWithHigherIds(): void
     {
-        $file   = $this->xlfFile('GroupFirst.xlf', $this->fileWith([$this->unit('message'), $this->group('day', ['day[0]', 'day[1]'])]));
-        $sorted = $this->fileWith([$this->group('day', ['day[0]', 'day[1]']), $this->unit('message')]);
+        $file = $this->xlfFile('GroupFirst.xlf', $this->fileWith([
+            $this->unit('message'),
+            $this->group('day', [
+                'day[0]',
+                'day[1]',
+            ]),
+        ]));
+        $sorted = $this->fileWith([
+            $this->group('day', [
+                'day[0]',
+                'day[1]',
+            ]),
+            $this->unit('message'),
+        ]);
         $sorter = new XlfSorter();
 
-        self::assertSame(['changed' => [$file], 'skipped' => []], $sorter->apply([$file]));
+        self::assertSame([
+            'changed' => [$file],
+            'skipped' => [],
+        ], $sorter->apply([$file]));
         self::assertSame($sorted . "\n", file_get_contents($file));
 
         // a second run changes nothing
-        self::assertSame(['changed' => [], 'skipped' => []], $sorter->apply([$file]));
-        self::assertSame(['problems' => [], 'unsorted' => []], $sorter->check([$file]));
+        self::assertSame([
+            'changed' => [],
+            'skipped' => [],
+        ], $sorter->apply([$file]));
+        self::assertSame([
+            'problems' => [],
+            'unsorted' => [],
+        ], $sorter->check([$file]));
     }
 
     /**
@@ -60,12 +81,30 @@ final class XlfSorterTest extends TestCase
      */
     public function testApplySortsGroupInteriorsWhenTheBodyOrderIsSorted(): void
     {
-        $file   = $this->xlfFile('Interior.xlf', $this->fileWith([$this->group('day', ['day[1]', 'day[0]']), $this->unit('message')]));
-        $sorted = $this->fileWith([$this->group('day', ['day[0]', 'day[1]']), $this->unit('message')]);
+        $file = $this->xlfFile('Interior.xlf', $this->fileWith([
+            $this->group('day', [
+                'day[1]',
+                'day[0]',
+            ]),
+            $this->unit('message'),
+        ]));
+        $sorted = $this->fileWith([
+            $this->group('day', [
+                'day[0]',
+                'day[1]',
+            ]),
+            $this->unit('message'),
+        ]);
         $sorter = new XlfSorter();
 
-        self::assertSame(['problems' => [], 'unsorted' => [$file]], $sorter->check([$file]));
-        self::assertSame(['changed' => [$file], 'skipped' => []], $sorter->apply([$file]));
+        self::assertSame([
+            'problems' => [],
+            'unsorted' => [$file],
+        ], $sorter->check([$file]));
+        self::assertSame([
+            'changed' => [$file],
+            'skipped' => [],
+        ], $sorter->apply([$file]));
         self::assertSame($sorted . "\n", file_get_contents($file));
     }
 
@@ -101,9 +140,15 @@ final class XlfSorterTest extends TestCase
         ]);
         $sorter = new XlfSorter();
 
-        self::assertSame(['changed' => [$file], 'skipped' => []], $sorter->apply([$file]));
+        self::assertSame([
+            'changed' => [$file],
+            'skipped' => [],
+        ], $sorter->apply([$file]));
         self::assertSame($sorted . "\n", file_get_contents($file));
-        self::assertSame(['problems' => [], 'unsorted' => []], $sorter->check([$file]));
+        self::assertSame([
+            'problems' => [],
+            'unsorted' => [],
+        ], $sorter->check([$file]));
     }
 
     /**
@@ -112,15 +157,34 @@ final class XlfSorterTest extends TestCase
      */
     public function testApplySortsTransUnitIdsCaseInsensitively(): void
     {
-        $file   = $this->xlfFile('Unsorted.xlf', $this->template(['zeta', 'Alpha', 'tab.example.label', 'mid']));
+        $file = $this->xlfFile('Unsorted.xlf', $this->template([
+            'zeta',
+            'Alpha',
+            'tab.example.label',
+            'mid',
+        ]));
         $sorter = new XlfSorter();
 
-        self::assertSame(['changed' => [$file], 'skipped' => []], $sorter->apply([$file]));
-        self::assertSame($this->template(['Alpha', 'mid', 'tab.example.label', 'zeta']) . "\n", file_get_contents($file));
+        self::assertSame([
+            'changed' => [$file],
+            'skipped' => [],
+        ], $sorter->apply([$file]));
+        self::assertSame($this->template([
+            'Alpha',
+            'mid',
+            'tab.example.label',
+            'zeta',
+        ]) . "\n", file_get_contents($file));
 
         // a second run changes nothing
-        self::assertSame(['changed' => [], 'skipped' => []], $sorter->apply([$file]));
-        self::assertSame(['problems' => [], 'unsorted' => []], $sorter->check([$file]));
+        self::assertSame([
+            'changed' => [],
+            'skipped' => [],
+        ], $sorter->apply([$file]));
+        self::assertSame([
+            'problems' => [],
+            'unsorted' => [],
+        ], $sorter->check([$file]));
     }
 
     /**
@@ -129,15 +193,32 @@ final class XlfSorterTest extends TestCase
      */
     public function testApplySortsTransUnitIdsWithNumbersNaturally(): void
     {
-        $file   = $this->xlfFile('Numeric.xlf', $this->template(['hints.10', 'hints.2', 'hints.1']));
+        $file = $this->xlfFile('Numeric.xlf', $this->template([
+            'hints.10',
+            'hints.2',
+            'hints.1',
+        ]));
         $sorter = new XlfSorter();
 
-        self::assertSame(['changed' => [$file], 'skipped' => []], $sorter->apply([$file]));
-        self::assertSame($this->template(['hints.1', 'hints.2', 'hints.10']) . "\n", file_get_contents($file));
+        self::assertSame([
+            'changed' => [$file],
+            'skipped' => [],
+        ], $sorter->apply([$file]));
+        self::assertSame($this->template([
+            'hints.1',
+            'hints.2',
+            'hints.10',
+        ]) . "\n", file_get_contents($file));
 
         // a second run changes nothing
-        self::assertSame(['changed' => [], 'skipped' => []], $sorter->apply([$file]));
-        self::assertSame(['problems' => [], 'unsorted' => []], $sorter->check([$file]));
+        self::assertSame([
+            'changed' => [],
+            'skipped' => [],
+        ], $sorter->apply([$file]));
+        self::assertSame([
+            'problems' => [],
+            'unsorted' => [],
+        ], $sorter->check([$file]));
     }
 
     /**
@@ -146,11 +227,36 @@ final class XlfSorterTest extends TestCase
      */
     public function testApplySortsUnitsAndGroupsCaseInsensitivelyTogether(): void
     {
-        $file   = $this->xlfFile('Mixed.xlf', $this->fileWith([$this->unit('active'), $this->group('contacts', ['contacts[0]', 'contacts[1]']), $this->group('contactGroups', ['contactGroups[0]', 'contactGroups[1]']), $this->unit('create')]));
-        $sorted = $this->fileWith([$this->unit('active'), $this->group('contactGroups', ['contactGroups[0]', 'contactGroups[1]']), $this->group('contacts', ['contacts[0]', 'contacts[1]']), $this->unit('create')]);
+        $file = $this->xlfFile('Mixed.xlf', $this->fileWith([
+            $this->unit('active'),
+            $this->group('contacts', [
+                'contacts[0]',
+                'contacts[1]',
+            ]),
+            $this->group('contactGroups', [
+                'contactGroups[0]',
+                'contactGroups[1]',
+            ]),
+            $this->unit('create'),
+        ]));
+        $sorted = $this->fileWith([
+            $this->unit('active'),
+            $this->group('contactGroups', [
+                'contactGroups[0]',
+                'contactGroups[1]',
+            ]),
+            $this->group('contacts', [
+                'contacts[0]',
+                'contacts[1]',
+            ]),
+            $this->unit('create'),
+        ]);
         $sorter = new XlfSorter();
 
-        self::assertSame(['changed' => [$file], 'skipped' => []], $sorter->apply([$file]));
+        self::assertSame([
+            'changed' => [$file],
+            'skipped' => [],
+        ], $sorter->apply([$file]));
         self::assertSame($sorted . "\n", file_get_contents($file));
     }
 
@@ -160,11 +266,22 @@ final class XlfSorterTest extends TestCase
      */
     public function testCheckAndApplyLeaveSortedFilesUntouched(): void
     {
-        $file   = $this->xlfFile('Sorted.xlf', $this->template(['Alpha', 'mid', 'tab.example.label', 'zeta']));
+        $file = $this->xlfFile('Sorted.xlf', $this->template([
+            'Alpha',
+            'mid',
+            'tab.example.label',
+            'zeta',
+        ]));
         $sorter = new XlfSorter();
 
-        self::assertSame(['problems' => [], 'unsorted' => []], $sorter->check([$file]));
-        self::assertSame(['changed' => [], 'skipped' => []], $sorter->apply([$file]));
+        self::assertSame([
+            'problems' => [],
+            'unsorted' => [],
+        ], $sorter->check([$file]));
+        self::assertSame([
+            'changed' => [],
+            'skipped' => [],
+        ], $sorter->apply([$file]));
     }
 
     /**
@@ -173,11 +290,23 @@ final class XlfSorterTest extends TestCase
      */
     public function testCheckAndApplyLeaveSortedGroupFilesUntouched(): void
     {
-        $file   = $this->xlfFile('SortedGroup.xlf', $this->fileWith([$this->group('day', ['day[0]', 'day[1]']), $this->unit('message')]));
+        $file = $this->xlfFile('SortedGroup.xlf', $this->fileWith([
+            $this->group('day', [
+                'day[0]',
+                'day[1]',
+            ]),
+            $this->unit('message'),
+        ]));
         $sorter = new XlfSorter();
 
-        self::assertSame(['problems' => [], 'unsorted' => []], $sorter->check([$file]));
-        self::assertSame(['changed' => [], 'skipped' => []], $sorter->apply([$file]));
+        self::assertSame([
+            'problems' => [],
+            'unsorted' => [],
+        ], $sorter->check([$file]));
+        self::assertSame([
+            'changed' => [],
+            'skipped' => [],
+        ], $sorter->apply([$file]));
     }
 
     /**
@@ -193,7 +322,10 @@ final class XlfSorterTest extends TestCase
          */
         $content = $this->fileWith([
             $this->unit('message'),
-            $this->group('', ['day[1]', 'day[0]']),
+            $this->group('', [
+                'day[1]',
+                'day[0]',
+            ]),
         ]);
         $file = $this->xlfFile('GroupWithoutId.xlf', $content);
 
@@ -203,7 +335,10 @@ final class XlfSorterTest extends TestCase
         self::assertCount(1, $result['problems']);
         self::assertStringContainsString('group without id', $result['problems'][0]);
 
-        self::assertSame(['changed' => [], 'skipped' => [$result['problems'][0]]], (new XlfSorter())->apply([$file]));
+        self::assertSame([
+            'changed' => [],
+            'skipped' => [$result['problems'][0]],
+        ], (new XlfSorter())->apply([$file]));
         self::assertSame($content . "\n", file_get_contents($file));
     }
 
@@ -214,7 +349,10 @@ final class XlfSorterTest extends TestCase
      */
     public function testCheckReportsMalformedBodyWithoutTouchingIt(): void
     {
-        $content   = $this->template(['zeta', 'Alpha']);
+        $content = $this->template([
+            'zeta',
+            'Alpha',
+        ]);
         $malformed = str_replace(
             '        <body>',
             "        <body>\n            <!-- not a trans-unit -->",
@@ -228,7 +366,10 @@ final class XlfSorterTest extends TestCase
         self::assertCount(1, $result['problems']);
         self::assertStringContainsString('non-block content', $result['problems'][0]);
 
-        self::assertSame(['changed' => [], 'skipped' => [$result['problems'][0]]], (new XlfSorter())->apply([$file]));
+        self::assertSame([
+            'changed' => [],
+            'skipped' => [$result['problems'][0]],
+        ], (new XlfSorter())->apply([$file]));
         self::assertSame($malformed . "\n", file_get_contents($file));
     }
 
@@ -239,7 +380,13 @@ final class XlfSorterTest extends TestCase
      */
     public function testCheckReportsStrayContentInsideGroupWithoutTouchingIt(): void
     {
-        $content = $this->fileWith([$this->unit('message'), $this->group('day', ['day[1]', 'day[0]'])]);
+        $content = $this->fileWith([
+            $this->unit('message'),
+            $this->group('day', [
+                'day[1]',
+                'day[0]',
+            ]),
+        ]);
         $content = str_replace(
             'restype="x-gettext-plurals">',
             'restype="x-gettext-plurals">' . "\n" . '                <!-- not a trans-unit -->',
@@ -253,7 +400,10 @@ final class XlfSorterTest extends TestCase
         self::assertCount(1, $result['problems']);
         self::assertStringContainsString('non-block content', $result['problems'][0]);
 
-        self::assertSame(['changed' => [], 'skipped' => [$result['problems'][0]]], (new XlfSorter())->apply([$file]));
+        self::assertSame([
+            'changed' => [],
+            'skipped' => [$result['problems'][0]],
+        ], (new XlfSorter())->apply([$file]));
         self::assertSame($content . "\n", file_get_contents($file));
     }
 
@@ -264,7 +414,10 @@ final class XlfSorterTest extends TestCase
     {
         $missing = $this->root . '/missing.xlf';
 
-        self::assertSame(['problems' => [$missing . ': unreadable'], 'unsorted' => []], (new XlfSorter())->check([$missing]));
+        self::assertSame([
+            'problems' => [$missing . ': unreadable'],
+            'unsorted' => [],
+        ], (new XlfSorter())->check([$missing]));
     }
 
     /**
@@ -272,9 +425,17 @@ final class XlfSorterTest extends TestCase
      */
     public function testCheckReportsUnsortedFile(): void
     {
-        $file = $this->xlfFile('Unsorted.xlf', $this->template(['zeta', 'Alpha', 'tab.example.label', 'mid']));
+        $file = $this->xlfFile('Unsorted.xlf', $this->template([
+            'zeta',
+            'Alpha',
+            'tab.example.label',
+            'mid',
+        ]));
 
-        self::assertSame(['problems' => [], 'unsorted' => [$file]], (new XlfSorter())->check([$file]));
+        self::assertSame([
+            'problems' => [],
+            'unsorted' => [$file],
+        ], (new XlfSorter())->check([$file]));
     }
 
     /**
@@ -282,9 +443,15 @@ final class XlfSorterTest extends TestCase
      */
     public function testCheckReportsUnsortedNumericIds(): void
     {
-        $file = $this->xlfFile('NumericUnsorted.xlf', $this->template(['hints.10', 'hints.2']));
+        $file = $this->xlfFile('NumericUnsorted.xlf', $this->template([
+            'hints.10',
+            'hints.2',
+        ]));
 
-        self::assertSame(['problems' => [], 'unsorted' => [$file]], (new XlfSorter())->check([$file]));
+        self::assertSame([
+            'problems' => [],
+            'unsorted' => [$file],
+        ], (new XlfSorter())->check([$file]));
     }
 
     /**
@@ -305,7 +472,10 @@ final class XlfSorterTest extends TestCase
             'var/cache/scan.xlf',
         ];
 
-        foreach ([...$kept, ...$excluded] as $relative) {
+        foreach ([
+            ...$kept,
+            ...$excluded,
+        ] as $relative) {
             $path = $this->root . '/' . $relative;
             mkdir(dirname($path), 0755, true);
             file_put_contents($path, $this->template(['a']));
@@ -317,7 +487,10 @@ final class XlfSorterTest extends TestCase
             $found,
         );
 
-        self::assertSame(['Resources/Private/Language/locallang.xlf', 'Resources/Sub/Other.xlf'], $relative);
+        self::assertSame([
+            'Resources/Private/Language/locallang.xlf',
+            'Resources/Sub/Other.xlf',
+        ], $relative);
     }
 
     /**

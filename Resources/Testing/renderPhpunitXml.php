@@ -24,7 +24,11 @@ declare(strict_types=1);
 
 $mode = $argv[1] ?? 'all';
 
-if (!in_array($mode, ['unit', 'functional', 'all'], true)) {
+if (!in_array($mode, [
+    'unit',
+    'functional',
+    'all',
+], true)) {
     fwrite(STDERR, "Usage: php renderPhpunitXml.php [unit|functional|all]\n");
 
     exit(1);

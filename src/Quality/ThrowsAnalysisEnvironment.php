@@ -124,8 +124,17 @@ final class ThrowsAnalysisEnvironment
         $data['extra']['typo3/cms']['web-dir'] = '.Build/public';
         unset($data['scripts']);
 
-        foreach (['autoload', 'autoload-dev'] as $section) {
-            foreach (['psr-4', 'psr-0', 'classmap', 'files', 'exclude-from-classmap'] as $kind) {
+        foreach ([
+            'autoload',
+            'autoload-dev',
+        ] as $section) {
+            foreach ([
+                'psr-4',
+                'psr-0',
+                'classmap',
+                'files',
+                'exclude-from-classmap',
+            ] as $kind) {
                 foreach ($data[$section][$kind] ?? [] as $key => $paths) {
                     $mapped = [];
 
@@ -168,7 +177,14 @@ final class ThrowsAnalysisEnvironment
 
         $version              = InstalledVersions::isInstalled('psbits/qa') ? InstalledVersions::getPrettyVersion('psbits/qa') : 'dev-main';
         $data['repositories'] = array_merge([
-            ['type' => 'path', 'url' => $tooling, 'options' => ['symlink' => false, 'versions' => ['psbits/qa' => $version ?? 'dev-main']]],
+            [
+                'type'    => 'path',
+                'url'     => $tooling,
+                'options' => [
+                    'symlink'  => false,
+                    'versions' => ['psbits/qa' => $version ?? 'dev-main'],
+                ],
+            ],
         ], array_values($repositories));
         $encoded = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
 
@@ -249,7 +265,19 @@ final class ThrowsAnalysisEnvironment
         foreach (new FilesystemIterator($source) as $item) {
             $name = $item->getFilename();
 
-            if (in_array($name, ['.git', '.Build', '.opencode', '.phpstan', '_assets', 'vendor', 'node_modules', 'var', 'composer.lock', 'composer-matrix.json', 'composer-matrix.lock'], true)) {
+            if (in_array($name, [
+                '.git',
+                '.Build',
+                '.opencode',
+                '.phpstan',
+                '_assets',
+                'vendor',
+                'node_modules',
+                'var',
+                'composer.lock',
+                'composer-matrix.json',
+                'composer-matrix.lock',
+            ], true)) {
                 continue;
             }
 

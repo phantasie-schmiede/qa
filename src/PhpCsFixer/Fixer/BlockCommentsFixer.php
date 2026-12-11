@@ -125,7 +125,10 @@ final class BlockCommentsFixer extends AbstractFixer
                 $lines,
             )) . "\n" . $indent . ' */';
 
-            $tokens->overrideRange($start, $end, [new Token([T_COMMENT, $comment])]);
+            $tokens->overrideRange($start, $end, [new Token([
+                T_COMMENT,
+                $comment,
+            ])]);
         }
     }
 
@@ -186,8 +189,11 @@ final class BlockCommentsFixer extends AbstractFixer
             }
 
             if ($end > $i) {
-                $runs[] = [$i, $end];
-                $i      = $end;
+                $runs[] = [
+                    $i,
+                    $end,
+                ];
+                $i = $end;
             }
 
             ++$i;

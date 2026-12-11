@@ -210,7 +210,13 @@ final class FunctionImportsFixer extends AbstractFixer implements WhitespacesAwa
         while (
             null !== $index
             && (
-                $tokens[$index]->isGivenKind([T_STRING, T_NS_SEPARATOR, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED, T_NAME_RELATIVE])
+                $tokens[$index]->isGivenKind([
+                    T_STRING,
+                    T_NS_SEPARATOR,
+                    T_NAME_QUALIFIED,
+                    T_NAME_FULLY_QUALIFIED,
+                    T_NAME_RELATIVE,
+                ])
                 || $tokens[$index]->isGivenKind(CT::T_TYPE_COLON)
                 || $tokens[$index]->isGivenKind(CT::T_NULLABLE_TYPE)
                 || $tokens[$index]->isGivenKind(CT::T_TYPE_ALTERNATION)
@@ -221,7 +227,15 @@ final class FunctionImportsFixer extends AbstractFixer implements WhitespacesAwa
             $index = $tokens->getPrevMeaningfulToken($index);
         }
 
-        if (null !== $index && $tokens[$index]->isGivenKind([T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM, T_EXTENDS, T_IMPLEMENTS, T_NEW])) {
+        if (null !== $index && $tokens[$index]->isGivenKind([
+            T_CLASS,
+            T_INTERFACE,
+            T_TRAIT,
+            T_ENUM,
+            T_EXTENDS,
+            T_IMPLEMENTS,
+            T_NEW,
+        ])) {
             return true;
         }
 
@@ -233,7 +247,10 @@ final class FunctionImportsFixer extends AbstractFixer implements WhitespacesAwa
             $open   = $tokens->findBlockStart(Tokens::BLOCK_TYPE_PARENTHESIS_BRACE, $index);
             $before = $tokens->getPrevMeaningfulToken($open);
 
-            return null !== $before && $tokens[$before]->isGivenKind([T_CLASS, T_NEW]);
+            return null !== $before && $tokens[$before]->isGivenKind([
+                T_CLASS,
+                T_NEW,
+            ]);
         }
 
         return false;
@@ -438,7 +455,14 @@ final class FunctionImportsFixer extends AbstractFixer implements WhitespacesAwa
 
             if (
                 null !== $prev
-                && $tokens[$prev]->isGivenKind([T_FUNCTION, T_NEW, T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR, T_PAAMAYIM_NEKUDOTAYIM, T_NS_SEPARATOR])
+                && $tokens[$prev]->isGivenKind([
+                    T_FUNCTION,
+                    T_NEW,
+                    T_OBJECT_OPERATOR,
+                    T_NULLSAFE_OBJECT_OPERATOR,
+                    T_PAAMAYIM_NEKUDOTAYIM,
+                    T_NS_SEPARATOR,
+                ])
             ) {
                 continue;
             }

@@ -64,9 +64,15 @@ final class XlfSorter
      */
     public static function findFiles(string $root): array
     {
-        $excluded = ['.Build', '.git', 'node_modules', 'vendor', 'var'];
-        $files    = [];
-        $stack    = [$root];
+        $excluded = [
+            '.Build',
+            '.git',
+            'node_modules',
+            'vendor',
+            'var',
+        ];
+        $files = [];
+        $stack = [$root];
 
         while ([] !== $stack) {
             $directory = array_pop($stack);
@@ -159,7 +165,10 @@ final class XlfSorter
             $changed[] = $file;
         }
 
-        return ['changed' => $changed, 'skipped' => $skipped];
+        return [
+            'changed' => $changed,
+            'skipped' => $skipped,
+        ];
     }
 
     /**
@@ -195,7 +204,10 @@ final class XlfSorter
             }
         }
 
-        return ['problems' => $problems, 'unsorted' => $unsorted];
+        return [
+            'problems' => $problems,
+            'unsorted' => $unsorted,
+        ];
     }
 
     /**
@@ -214,7 +226,10 @@ final class XlfSorter
         foreach ($lines as $index => $line) {
             if (1 === preg_match(self::BODY_START, $line)) {
                 if (null !== $bodyStart) {
-                    $bodies[] = ['start' => $bodyStart, 'end' => $index - 1];
+                    $bodies[] = [
+                        'start' => $bodyStart,
+                        'end'   => $index - 1,
+                    ];
                 }
 
                 $bodyStart = $index;
@@ -223,13 +238,19 @@ final class XlfSorter
             }
 
             if (1 === preg_match(self::BODY_END, $line) && null !== $bodyStart) {
-                $bodies[]  = ['end' => $index, 'start' => $bodyStart];
+                $bodies[] = [
+                    'end'   => $index,
+                    'start' => $bodyStart,
+                ];
                 $bodyStart = null;
             }
         }
 
         if (null !== $bodyStart) {
-            $bodies[] = ['start' => $bodyStart, 'end' => count($lines) - 1];
+            $bodies[] = [
+                'start' => $bodyStart,
+                'end'   => count($lines) - 1,
+            ];
         }
 
         return $bodies;
@@ -423,7 +444,11 @@ final class XlfSorter
             $problems[] = 'unclosed group at line ' . ($containerOpen + 1) . ' is not sorted';
         }
 
-        return ['close' => $close, 'items' => $items, 'problems' => $problems];
+        return [
+            'close'    => $close,
+            'items'    => $items,
+            'problems' => $problems,
+        ];
     }
 
     /**
@@ -452,7 +477,10 @@ final class XlfSorter
 
         foreach ($items as $index => $item) {
             $nextStart = $index + 1 < count($items) ? $items[$index + 1]->start : $end;
-            $units[]   = ['id' => $item->id, 'lines' => $this->renderItem($lines, $item, $nextStart)];
+            $units[]   = [
+                'id'    => $item->id,
+                'lines' => $this->renderItem($lines, $item, $nextStart),
+            ];
         }
 
         usort($units, static fn(array $a, array $b): int => strnatcasecmp($a['id'], $b['id']));
@@ -534,7 +562,11 @@ final class XlfSorter
                 continue;
             }
 
-            $edits[] = [$body['start'] + 1, $body['end'] - 1, $replaced];
+            $edits[] = [
+                $body['start'] + 1,
+                $body['end'] - 1,
+                $replaced,
+            ];
         }
 
         if ([] === $edits) {

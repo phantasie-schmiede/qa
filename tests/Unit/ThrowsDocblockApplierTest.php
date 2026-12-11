@@ -68,7 +68,10 @@ final class ThrowsDocblockApplierTest extends TestCase
             ],
         ]);
 
-        self::assertSame(['fixed' => 1, 'skipped' => []], $result);
+        self::assertSame([
+            'fixed'   => 1,
+            'skipped' => [],
+        ], $result);
         $content = (string) file_get_contents($file);
         self::assertSame(1, substr_count($content, '@throws NewError'));
         self::assertSame(1, substr_count($content, '@throws Old'));
@@ -105,7 +108,10 @@ final class ThrowsDocblockApplierTest extends TestCase
             ],
         ]);
 
-        self::assertSame(['fixed' => 1, 'skipped' => []], $result);
+        self::assertSame([
+            'fixed'   => 1,
+            'skipped' => [],
+        ], $result);
         self::assertSame(<<<'php'
             <?php
 
@@ -156,7 +162,10 @@ final class ThrowsDocblockApplierTest extends TestCase
             ],
         ]);
 
-        self::assertSame(['fixed' => 1, 'skipped' => []], $result);
+        self::assertSame([
+            'fixed'   => 1,
+            'skipped' => [],
+        ], $result);
         self::assertSame(<<<'php'
             <?php
 
@@ -206,7 +215,10 @@ final class ThrowsDocblockApplierTest extends TestCase
             ],
         ]);
 
-        self::assertSame(['fixed' => 1, 'skipped' => []], $result);
+        self::assertSame([
+            'fixed'   => 1,
+            'skipped' => [],
+        ], $result);
         self::assertSame(<<<'php'
             <?php
 
@@ -256,7 +268,10 @@ final class ThrowsDocblockApplierTest extends TestCase
             ],
         ]);
 
-        self::assertSame(['fixed' => 1, 'skipped' => []], $result);
+        self::assertSame([
+            'fixed'   => 1,
+            'skipped' => [],
+        ], $result);
         self::assertSame(<<<'php'
             <?php
 
@@ -306,11 +321,17 @@ final class ThrowsDocblockApplierTest extends TestCase
         ];
 
         $applier = new ThrowsDocblockApplier();
-        self::assertSame(['fixed' => 1, 'skipped' => []], $applier->apply($file, $entries));
+        self::assertSame([
+            'fixed'   => 1,
+            'skipped' => [],
+        ], $applier->apply($file, $entries));
         $contentAfterFirstRun = (string) file_get_contents($file);
 
         $result = $applier->apply($file, $entries);
-        self::assertSame(['fixed' => 1, 'skipped' => []], $result);
+        self::assertSame([
+            'fixed'   => 1,
+            'skipped' => [],
+        ], $result);
 
         self::assertSame($contentAfterFirstRun, (string) file_get_contents($file));
     }
@@ -345,7 +366,10 @@ final class ThrowsDocblockApplierTest extends TestCase
             ],
         ]);
 
-        self::assertSame(['fixed' => 1, 'skipped' => []], $result);
+        self::assertSame([
+            'fixed'   => 1,
+            'skipped' => [],
+        ], $result);
         $content = (string) file_get_contents($file);
         self::assertStringContainsString('@throws ConsoleInvalidArgumentException', $content);
         self::assertStringContainsString(
@@ -383,7 +407,10 @@ final class ThrowsDocblockApplierTest extends TestCase
             ],
         ]);
 
-        self::assertSame(['fixed' => 1, 'skipped' => []], $result);
+        self::assertSame([
+            'fixed'   => 1,
+            'skipped' => [],
+        ], $result);
         self::assertSame(<<<'php'
             <?php
 
@@ -436,7 +463,10 @@ final class ThrowsDocblockApplierTest extends TestCase
             ],
         ]);
 
-        self::assertSame(['fixed' => 1, 'skipped' => []], $result);
+        self::assertSame([
+            'fixed'   => 1,
+            'skipped' => [],
+        ], $result);
         $content = (string) file_get_contents($file);
         self::assertStringContainsString('@throws InvalidArgumentException', $content);
         self::assertStringContainsString('use InvalidArgumentException;', $content);
@@ -467,7 +497,10 @@ final class ThrowsDocblockApplierTest extends TestCase
             ],
         ]);
 
-        self::assertSame(['fixed' => 1, 'skipped' => []], $result);
+        self::assertSame([
+            'fixed'   => 1,
+            'skipped' => [],
+        ], $result);
         self::assertSame(<<<'php'
             <?php
 
@@ -517,7 +550,10 @@ final class ThrowsDocblockApplierTest extends TestCase
             ],
         ]);
 
-        self::assertSame(['fixed' => 1, 'skipped' => []], $result);
+        self::assertSame([
+            'fixed'   => 1,
+            'skipped' => [],
+        ], $result);
         self::assertSame(<<<'php'
             <?php
 
@@ -570,7 +606,10 @@ final class ThrowsDocblockApplierTest extends TestCase
             ],
         ], true);
 
-        self::assertSame(['fixed' => 1, 'skipped' => []], $result);
+        self::assertSame([
+            'fixed'   => 1,
+            'skipped' => [],
+        ], $result);
         self::assertSame(<<<'php'
             <?php
 
@@ -617,7 +656,10 @@ final class ThrowsDocblockApplierTest extends TestCase
             ],
         ], true);
 
-        self::assertSame(['fixed' => 1, 'skipped' => []], $result);
+        self::assertSame([
+            'fixed'   => 1,
+            'skipped' => [],
+        ], $result);
         self::assertStringContainsString(
             "    /**\n     * @throws NewError // t3:13\n     */\n",
             file_get_contents($file),
@@ -656,7 +698,10 @@ final class ThrowsDocblockApplierTest extends TestCase
             ],
         ], true);
 
-        self::assertSame(['fixed' => 1, 'skipped' => []], $result);
+        self::assertSame([
+            'fixed'   => 1,
+            'skipped' => [],
+        ], $result);
         $content = (string) file_get_contents($file);
         self::assertStringContainsString('@throws RuntimeException', $content);
         self::assertStringNotContainsString('@throws Stale', $content);
@@ -693,7 +738,10 @@ final class ThrowsDocblockApplierTest extends TestCase
             ],
         ], true);
 
-        self::assertSame(['fixed' => 1, 'skipped' => []], $result);
+        self::assertSame([
+            'fixed'   => 1,
+            'skipped' => [],
+        ], $result);
         self::assertSame(<<<'php'
             <?php
 
@@ -741,7 +789,10 @@ final class ThrowsDocblockApplierTest extends TestCase
             ],
         ]);
 
-        self::assertSame(['fixed' => 1, 'skipped' => []], $result);
+        self::assertSame([
+            'fixed'   => 1,
+            'skipped' => [],
+        ], $result);
         self::assertSame(<<<'php'
             <?php
 
@@ -808,7 +859,10 @@ final class ThrowsDocblockApplierTest extends TestCase
             ],
         ]);
 
-        self::assertSame(['fixed' => 1, 'skipped' => []], $result);
+        self::assertSame([
+            'fixed'   => 1,
+            'skipped' => [],
+        ], $result);
         $content = (string) file_get_contents($file);
         self::assertStringContainsString('@throws InvalidArgumentException', $content);
         self::assertStringContainsString('use InvalidArgumentException;', $content);
@@ -857,7 +911,10 @@ final class ThrowsDocblockApplierTest extends TestCase
             ],
         ]);
 
-        self::assertSame(['fixed' => 1, 'skipped' => []], $result);
+        self::assertSame([
+            'fixed'   => 1,
+            'skipped' => [],
+        ], $result);
         $content = (string) file_get_contents($file);
         self::assertStringContainsString('@throws InvalidArgumentException', $content);
         self::assertStringContainsString('use InvalidArgumentException;', $content);
@@ -891,7 +948,10 @@ final class ThrowsDocblockApplierTest extends TestCase
             ],
         ]);
 
-        self::assertSame(['fixed' => 1, 'skipped' => []], $result);
+        self::assertSame([
+            'fixed'   => 1,
+            'skipped' => [],
+        ], $result);
         self::assertSame(<<<'php'
             <?php
 
@@ -941,7 +1001,10 @@ final class ThrowsDocblockApplierTest extends TestCase
             ],
         ], true);
 
-        self::assertSame(['fixed' => 1, 'skipped' => []], $result);
+        self::assertSame([
+            'fixed'   => 1,
+            'skipped' => [],
+        ], $result);
         $content = (string) file_get_contents($file);
         self::assertStringNotContainsString('@throws', $content);
         self::assertStringContainsString(' * @return array<string, string>', $content);
@@ -995,7 +1058,10 @@ final class ThrowsDocblockApplierTest extends TestCase
             ],
         ]);
 
-        self::assertSame(['fixed' => 1, 'skipped' => []], $result);
+        self::assertSame([
+            'fixed'   => 1,
+            'skipped' => [],
+        ], $result);
         $content = (string) file_get_contents($file);
         self::assertStringContainsString('@throws InvalidArgumentException', $content);
         self::assertStringContainsString('use InvalidArgumentException;', $content);
@@ -1034,7 +1100,10 @@ final class ThrowsDocblockApplierTest extends TestCase
             ],
         ]);
 
-        self::assertSame(['fixed' => 1, 'skipped' => []], $result);
+        self::assertSame([
+            'fixed'   => 1,
+            'skipped' => [],
+        ], $result);
         self::assertSame(<<<'php'
             <?php
 
@@ -1088,7 +1157,10 @@ final class ThrowsDocblockApplierTest extends TestCase
             ],
         ], true);
 
-        self::assertSame(['fixed' => 1, 'skipped' => []], $result);
+        self::assertSame([
+            'fixed'   => 1,
+            'skipped' => [],
+        ], $result);
         self::assertSame(<<<'php'
             <?php
 
@@ -1142,7 +1214,10 @@ final class ThrowsDocblockApplierTest extends TestCase
             ],
         ]);
 
-        self::assertSame(['fixed' => 1, 'skipped' => []], $result);
+        self::assertSame([
+            'fixed'   => 1,
+            'skipped' => [],
+        ], $result);
         $content = (string) file_get_contents($file);
         self::assertSame(1, substr_count($content, '@throws InvalidArgumentException'));
         self::assertSame(1, substr_count($content, '@throws ReflectionException'));
@@ -1180,7 +1255,10 @@ final class ThrowsDocblockApplierTest extends TestCase
             ],
         ]);
 
-        self::assertSame(['fixed' => 1, 'skipped' => []], $result);
+        self::assertSame([
+            'fixed'   => 1,
+            'skipped' => [],
+        ], $result);
         $content = (string) file_get_contents($file);
         self::assertSame(1, substr_count($content, 'use App\Custom\InvalidArgumentException as CustomInvalidArgumentException;'));
         self::assertSame(1, substr_count($content, 'use InvalidArgumentException as GlobalInvalidArgumentException;'));
@@ -1212,8 +1290,14 @@ final class ThrowsDocblockApplierTest extends TestCase
             'class'    => 'App\Service',
             'declared' => ['App\Old'],
             'expected' => [
-                ['marker' => null, 'name' => 'App\NewError'],
-                ['marker' => '14', 'name' => 'App\Other'],
+                [
+                    'marker' => null,
+                    'name'   => 'App\NewError',
+                ],
+                [
+                    'marker' => '14',
+                    'name'   => 'App\Other',
+                ],
             ],
             'name'     => 'run',
         ], ThrowsDocblockApplier::parseMessage('Method App\Service::run() @throws do not match the thrown exceptions: expected \App\NewError, \App\Other // t3:14, declared \App\Old.'));
@@ -1249,7 +1333,10 @@ final class ThrowsDocblockApplierTest extends TestCase
             ],
         ], true);
 
-        self::assertSame(['fixed' => 1, 'skipped' => []], $result);
+        self::assertSame([
+            'fixed'   => 1,
+            'skipped' => [],
+        ], $result);
         self::assertStringNotContainsString('/**', file_get_contents($file));
         self::assertStringContainsString(
             "    public function run(): void\n",
@@ -1286,7 +1373,10 @@ final class ThrowsDocblockApplierTest extends TestCase
             ],
         ], true);
 
-        self::assertSame(['fixed' => 1, 'skipped' => []], $result);
+        self::assertSame([
+            'fixed'   => 1,
+            'skipped' => [],
+        ], $result);
         self::assertStringNotContainsString('@throws', file_get_contents($file));
         self::assertStringNotContainsString('/**', file_get_contents($file));
     }
@@ -1323,7 +1413,10 @@ final class ThrowsDocblockApplierTest extends TestCase
             ],
         ], true);
 
-        self::assertSame(['fixed' => 1, 'skipped' => []], $result);
+        self::assertSame([
+            'fixed'   => 1,
+            'skipped' => [],
+        ], $result);
         self::assertSame(<<<'php'
             <?php
 
@@ -1374,7 +1467,10 @@ final class ThrowsDocblockApplierTest extends TestCase
             ],
         ], true);
 
-        self::assertSame(['fixed' => 1, 'skipped' => []], $result);
+        self::assertSame([
+            'fixed'   => 1,
+            'skipped' => [],
+        ], $result);
         self::assertStringContainsString('@throws NewError', file_get_contents($file));
         self::assertStringNotContainsString('@throws Old', file_get_contents($file));
     }
@@ -1409,7 +1505,10 @@ final class ThrowsDocblockApplierTest extends TestCase
             ],
         ], true);
 
-        self::assertSame(['fixed' => 1, 'skipped' => []], $result);
+        self::assertSame([
+            'fixed'   => 1,
+            'skipped' => [],
+        ], $result);
         $content = (string) file_get_contents($file);
         self::assertStringContainsString('@throws InvalidArgumentException', $content);
         self::assertStringNotContainsString('@throws ReflectionException', $content);
@@ -1446,7 +1545,10 @@ final class ThrowsDocblockApplierTest extends TestCase
             ],
         ]);
 
-        self::assertSame(['fixed' => 1, 'skipped' => []], $result);
+        self::assertSame([
+            'fixed'   => 1,
+            'skipped' => [],
+        ], $result);
         $content = (string) file_get_contents($file);
         self::assertStringContainsString('@throws Err', $content);
         self::assertStringNotContainsString('@throws SomethingError', $content);
@@ -1483,7 +1585,10 @@ final class ThrowsDocblockApplierTest extends TestCase
             ],
         ]);
 
-        self::assertSame(['fixed' => 1, 'skipped' => []], $result);
+        self::assertSame([
+            'fixed'   => 1,
+            'skipped' => [],
+        ], $result);
         $content = (string) file_get_contents($file);
         self::assertStringContainsString('@throws SomethingError', $content);
         self::assertSame(1, substr_count($content, 'use Other\Error\SomethingError;'));
@@ -1519,7 +1624,10 @@ final class ThrowsDocblockApplierTest extends TestCase
             ],
         ]);
 
-        self::assertSame(['fixed' => 1, 'skipped' => []], $result);
+        self::assertSame([
+            'fixed'   => 1,
+            'skipped' => [],
+        ], $result);
         $content = (string) file_get_contents($file);
         self::assertSame(1, substr_count($content, 'use InvalidArgumentException as GlobalInvalidArgumentException;'));
         self::assertSame(1, substr_count($content, 'use Symfony\Component\Console\Exception\InvalidArgumentException as ConsoleInvalidArgumentException;'));
@@ -1598,7 +1706,10 @@ final class ThrowsDocblockApplierTest extends TestCase
             ],
         ], true);
 
-        self::assertSame(['fixed' => 1, 'skipped' => []], $result);
+        self::assertSame([
+            'fixed'   => 1,
+            'skipped' => [],
+        ], $result);
         self::assertSame(<<<'php'
             <?php
 
@@ -1647,7 +1758,10 @@ final class ThrowsDocblockApplierTest extends TestCase
             ],
         ]);
 
-        self::assertSame(['fixed' => 1, 'skipped' => []], $result);
+        self::assertSame([
+            'fixed'   => 1,
+            'skipped' => [],
+        ], $result);
         $content = (string) file_get_contents($file);
         self::assertSame(1, substr_count($content, 'use InvalidArgumentException as GlobalInvalidArgumentException;'));
         self::assertSame(1, substr_count($content, 'use Symfony\Component\Console\Exception\InvalidArgumentException;'));

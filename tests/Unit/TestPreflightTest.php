@@ -29,7 +29,14 @@ final class TestPreflightTest extends TestCase
         file_put_contents($this->root . '/composer.json', '{}');
         file_put_contents($this->root . '/vendor-sentinel', 'unchanged');
 
-        foreach (['cp', 'dirname', 'mkdir', 'mktemp', 'rm', 'sh'] as $tool) {
+        foreach ([
+            'cp',
+            'dirname',
+            'mkdir',
+            'mktemp',
+            'rm',
+            'sh',
+        ] as $tool) {
             symlink('/usr/bin/' . $tool, $this->root . '/bin/' . $tool);
         }
     }
@@ -93,7 +100,10 @@ if [ "$1" = compose ] && [ "$2" = -f ]; then
     fi
 fi
 SH);
-        [$code, $output] = $this->process(['/bin/sh', $scripts . '/runDockerTests.sh']);
+        [$code, $output] = $this->process([
+            '/bin/sh',
+            $scripts . '/runDockerTests.sh',
+        ]);
         self::assertSame(1, $code, $output);
         self::assertSame(str_repeat("run\n", 8), file_get_contents($this->root . '/legs'));
         self::assertStringContainsString('1 of 8 legs failed.', $output);
@@ -142,7 +152,13 @@ SH);
      */
     public function testImageBuildPullsEveryBaseImage(): void
     {
-        foreach (['basename', 'find', 'id', 'tr', 'wc'] as $tool) {
+        foreach ([
+            'basename',
+            'find',
+            'id',
+            'tr',
+            'wc',
+        ] as $tool) {
             symlink('/usr/bin/' . $tool, $this->root . '/bin/' . $tool);
         }
 
@@ -161,7 +177,10 @@ SH);
     public function testInvalidComposerFileIsReported(): void
     {
         file_put_contents($this->root . '/composer.json', 'invalid');
-        [$code, $output] = $this->runScript('checkTestEnvironment.php', [$this->root, 'sqlite'], true);
+        [$code, $output] = $this->runScript('checkTestEnvironment.php', [
+            $this->root,
+            'sqlite',
+        ], true);
         self::assertSame(1, $code);
         self::assertStringContainsString('valid composer.json is required', $output);
         $this->assertNoTestRun();
@@ -178,7 +197,10 @@ SH);
         symlink('/usr/bin/grep', $this->root . '/bin/grep');
         $this->tool('php', 'exec ' . escapeshellarg(PHP_BINARY) . ' "$@"');
         $this->tool('composer', 'echo "$*" >> "$PSBITS_QA_REPO_ROOT/composer-calls"; [ "$1" != update ]');
-        [$code, $output] = $this->process(['/bin/sh', $scripts . '/runLocalTests.sh']);
+        [$code, $output] = $this->process([
+            '/bin/sh',
+            $scripts . '/runLocalTests.sh',
+        ]);
         self::assertSame(4, $code, $output);
         self::assertSame(4, substr_count((string) file_get_contents($this->root . '/composer-calls'), 'update --with'));
         self::assertStringContainsString('4 of 4 legs failed.', $output);
@@ -199,7 +221,10 @@ SH);
 
         $this->tool('php', 'exec ' . escapeshellarg(PHP_BINARY) . ' "$@"');
         $this->tool('composer', 'echo "$*" >> "$PSBITS_QA_REPO_ROOT/composer-calls"; [ "$1" != update ]');
-        [$code, $output] = $this->runScript('runTests.sh', ['13.4', '--lowest']);
+        [$code, $output] = $this->runScript('runTests.sh', [
+            '13.4',
+            '--lowest',
+        ]);
         self::assertSame(1, $code, $output);
         self::assertStringContainsString(
             'require --dev --no-update --no-interaction psbits/qa:dev-main',
@@ -295,7 +320,10 @@ SH);
     public function testMissingSuiteStopsBeforeDependencyResolution(): void
     {
         rmdir($this->root . '/Tests/Unit');
-        [$code, $output] = $this->runScript('checkTestEnvironment.php', [$this->root, 'sqlite'], true);
+        [$code, $output] = $this->runScript('checkTestEnvironment.php', [
+            $this->root,
+            'sqlite',
+        ], true);
         self::assertSame(1, $code);
         self::assertStringContainsString('nothing to test', $output);
         $this->assertNoTestRun();
@@ -309,7 +337,10 @@ SH);
     public function testRepositoryExtensionRequirementsAreChecked(): void
     {
         file_put_contents($this->root . '/composer.json', '{"require":{"ext-psbits_missing":"*"}}');
-        [$code, $output] = $this->runScript('checkTestEnvironment.php', [$this->root, 'sqlite'], true);
+        [$code, $output] = $this->runScript('checkTestEnvironment.php', [
+            $this->root,
+            'sqlite',
+        ], true);
         self::assertSame(1, $code);
         self::assertStringContainsString('Missing PHP extension: psbits_missing', $output);
         $this->assertNoTestRun();
@@ -337,7 +368,10 @@ SH);
     public function testUnitOnlyPreflightDoesNotRequireDatabaseDriver(): void
     {
         $this->tool('php', 'exec ' . escapeshellarg(PHP_BINARY) . ' "$@"');
-        [$code, $output] = $this->runScript('checkTestEnvironment.php', [$this->root, 'sqlite'], true);
+        [$code, $output] = $this->runScript('checkTestEnvironment.php', [
+            $this->root,
+            'sqlite',
+        ], true);
         self::assertSame(0, $code, $output);
     }
 
@@ -363,7 +397,10 @@ SH);
     public function testUnreachableDatabaseIsReportedWithoutCreatingDatabase(): void
     {
         mkdir($this->root . '/Tests/Functional');
-        [$code, $output] = $this->runScript('checkTestEnvironment.php', [$this->root, 'mysql'], true, [
+        [$code, $output] = $this->runScript('checkTestEnvironment.php', [
+            $this->root,
+            'mysql',
+        ], true, [
             'typo3DatabaseHost' => '127.0.0.1',
             'typo3DatabasePort' => '1',
         ]);
@@ -397,7 +434,12 @@ SH);
     {
         $target = $this->root . '/.Build/vendor/psbits/qa/Resources';
         mkdir($target, 0755, true);
-        [$code, $output] = $this->process(['/usr/bin/cp', '-R', dirname(__DIR__, 2) . '/Resources/Testing', $target . '/Testing']);
+        [$code, $output] = $this->process([
+            '/usr/bin/cp',
+            '-R',
+            dirname(__DIR__, 2) . '/Resources/Testing',
+            $target . '/Testing',
+        ]);
         self::assertSame(0, $code, $output);
 
         return $target . '/Testing/Scripts';
@@ -413,7 +455,16 @@ SH);
         array $command,
         array $environment = [],
     ): array {
-        $process = proc_open($command, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, $this->root, array_merge([
+        $process = proc_open($command, [
+            1 => [
+                'pipe',
+                'w',
+            ],
+            2 => [
+                'pipe',
+                'w',
+            ],
+        ], $pipes, $this->root, array_merge([
             'PATH'                => $this->root . '/bin',
             'PSBITS_QA_EXTENSION' => 'fixture',
             'PSBITS_QA_REPO_ROOT' => $this->root,
@@ -425,7 +476,10 @@ SH);
         $output .= stream_get_contents($pipes[2]);
         fclose($pipes[2]);
 
-        return [proc_close($process), $output];
+        return [
+            proc_close($process),
+            $output,
+        ];
     }
 
     /** @param list<string> $arguments
@@ -442,7 +496,11 @@ SH);
     ): array {
         $path = dirname(__DIR__, 2) . '/Resources/Testing/Scripts/' . $script;
 
-        return $this->process([$php ? PHP_BINARY : '/bin/sh', $path, ...$arguments], $environment);
+        return $this->process([
+            $php ? PHP_BINARY : '/bin/sh',
+            $path,
+            ...$arguments,
+        ], $environment);
     }
 
     private function tool(

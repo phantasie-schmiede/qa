@@ -87,11 +87,17 @@ if (!is_dir($composerDir)) {
 
 file_put_contents($root . '/.Build/vendor/composer/installed.json', json_encode([
     'packages' => [
-        ['name' => 'typo3/cms-core', 'version' => $version],
+        [
+            'name'    => 'typo3/cms-core',
+            'version' => $version,
+        ],
     ],
 ], JSON_PRETTY_PRINT));
 mkdir($root . '/.Build/bin', 0755, true);
 copy($state . '/fake-phpstan.php', $root . '/.Build/bin/phpstan');
 chmod($root . '/.Build/bin/phpstan', 0755);
 file_put_contents($root . '/.Build/bin/test-state', $state);
-file_put_contents($state . '/manifests.log', json_encode(['manifest' => $manifest, 'root' => $root]) . "\n", FILE_APPEND);
+file_put_contents($state . '/manifests.log', json_encode([
+    'manifest' => $manifest,
+    'root'     => $root,
+]) . "\n", FILE_APPEND);

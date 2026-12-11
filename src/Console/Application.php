@@ -85,7 +85,15 @@ final class Application
      *
      * @var list<string>
      */
-    private const array FIX_ALL_ORDER = ['fix:classes', 'fix:composer', 'fix:htmlxml', 'fix:json', 'fix:throws', 'fix:xlf', 'fix:php'];
+    private const array FIX_ALL_ORDER = [
+        'fix:classes',
+        'fix:composer',
+        'fix:htmlxml',
+        'fix:json',
+        'fix:throws',
+        'fix:xlf',
+        'fix:php',
+    ];
 
     /**
      * The repository-root paths the shared tooling writes at runtime,
@@ -119,7 +127,11 @@ final class Application
      *
      * @var list<string>
      */
-    private const array LINT_ALL_MEMBERS = ['@analyze:php', '@audit:composer', '@validate:composer'];
+    private const array LINT_ALL_MEMBERS = [
+        '@analyze:php',
+        '@audit:composer',
+        '@validate:composer',
+    ];
 
     /**
      * The npm scripts the shared tooling manages in the caller
@@ -165,33 +177,156 @@ final class Application
      * @var list<array{name: string, command: list<string>|string, condition: string}>
      */
     private const array SCRIPTS = [
-        ['command' => 'phpstan analyse --configuration=Build/Quality/phpstan.neon.dist --no-progress', 'condition' => 'phpstan', 'name' => 'analyze:php'],
-        ['command' => 'composer audit --abandoned=report', 'condition' => 'always', 'name' => 'audit:composer'],
-        ['command' => ['Composer\\Config::disableProcessTimeout', 'sh .Build/vendor/psbits/qa/Resources/Testing/Scripts/buildTestImages.sh'], 'condition' => 'docker', 'name' => 'docker:images'],
-        ['command' => 'npm run fix:classes', 'condition' => 'npm:fix:classes', 'name' => 'fix:classes'],
-        ['command' => 'composer normalize', 'condition' => 'always', 'name' => 'fix:composer'],
-        ['command' => 'npm run fix:htmlxml', 'condition' => 'htmlxml', 'name' => 'fix:htmlxml'],
-        ['command' => 'npm run fix:json', 'condition' => 'npm:fix:json', 'name' => 'fix:json'],
-        ['command' => 'php .Build/vendor/psbits/qa/Resources/Quality/phpTools.php fix', 'condition' => 'php', 'name' => 'fix:php'],
-        ['command' => '.Build/bin/qa throws-fix', 'condition' => 'phpstan', 'name' => 'fix:throws'],
-        ['command' => '.Build/bin/qa xlf-fix', 'condition' => 'xlf', 'name' => 'fix:xlf'],
-        ['command' => 'npm run lint:classes', 'condition' => 'npm:lint:classes', 'name' => 'lint:classes'],
-        ['command' => 'composer normalize --dry-run --diff --no-check-lock --no-update-lock', 'condition' => 'always', 'name' => 'lint:composer'],
-        ['command' => 'npm run lint:htmlxml', 'condition' => 'htmlxml', 'name' => 'lint:htmlxml'],
-        ['command' => 'npm run lint:js', 'condition' => 'npm:lint:js', 'name' => 'lint:js'],
-        ['command' => 'npm run lint:json', 'condition' => 'npm:lint:json', 'name' => 'lint:json'],
-        ['command' => 'php .Build/vendor/psbits/qa/Resources/Quality/phpTools.php lint', 'condition' => 'php', 'name' => 'lint:php'],
-        ['command' => 'npm run lint:scss', 'condition' => 'npm:lint:scss', 'name' => 'lint:scss'],
-        ['command' => 'typoscript-lint --config=.Build/vendor/psbits/qa/Resources/Quality/typoscript-lint.yml --ansi Configuration/TypoScript', 'condition' => 'typoscript', 'name' => 'lint:typoscript'],
-        ['command' => '.Build/bin/qa xlf-check', 'condition' => 'xlf', 'name' => 'lint:xlf'],
-        ['command' => 'yamllint -c .Build/vendor/psbits/qa/Resources/Quality/yamllint.yml Configuration', 'condition' => 'configuration', 'name' => 'lint:yaml'],
-        ['command' => 'sh .Build/vendor/psbits/qa/Resources/Testing/Scripts/runCoverage.sh @additional_args', 'condition' => 'tests', 'name' => 'test:coverage'],
-        ['command' => 'sh .Build/vendor/psbits/qa/Resources/Testing/Scripts/runCoverage.sh --update-baseline @additional_args', 'condition' => 'tests', 'name' => 'test:coverage:update-baseline'],
-        ['command' => ['Composer\\Config::disableProcessTimeout', 'sh .Build/vendor/psbits/qa/Resources/Testing/Scripts/runDockerTests.sh @additional_args'], 'condition' => 'tests', 'name' => 'test:docker'],
-        ['command' => ['php .Build/vendor/psbits/qa/Resources/Testing/renderPhpunitXml.php functional', 'php -d memory_limit=1G .Build/bin/phpunit -c .Build/phpunit/FunctionalTests.xml'], 'condition' => 'tests:Functional', 'name' => 'test:functional'],
-        ['command' => ['Composer\\Config::disableProcessTimeout', 'sh .Build/vendor/psbits/qa/Resources/Testing/Scripts/runLocalTests.sh @additional_args'], 'condition' => 'tests', 'name' => 'test:local'],
-        ['command' => ['php .Build/vendor/psbits/qa/Resources/Testing/renderPhpunitXml.php unit', 'php -d memory_limit=1G .Build/bin/phpunit -c .Build/phpunit/UnitTests.xml'], 'condition' => 'tests:Unit', 'name' => 'test:unit'],
-        ['command' => 'composer validate --no-check-publish', 'condition' => 'always', 'name' => 'validate:composer'],
+        [
+            'command'   => 'phpstan analyse --configuration=Build/Quality/phpstan.neon.dist --no-progress',
+            'condition' => 'phpstan',
+            'name'      => 'analyze:php',
+        ],
+        [
+            'command'   => 'composer audit --abandoned=report',
+            'condition' => 'always',
+            'name'      => 'audit:composer',
+        ],
+        [
+            'command'   => [
+                'Composer\\Config::disableProcessTimeout',
+                'sh .Build/vendor/psbits/qa/Resources/Testing/Scripts/buildTestImages.sh',
+            ],
+            'condition' => 'docker',
+            'name'      => 'docker:images',
+        ],
+        [
+            'command'   => 'npm run fix:classes',
+            'condition' => 'npm:fix:classes',
+            'name'      => 'fix:classes',
+        ],
+        [
+            'command'   => 'composer normalize',
+            'condition' => 'always',
+            'name'      => 'fix:composer',
+        ],
+        [
+            'command'   => 'npm run fix:htmlxml',
+            'condition' => 'htmlxml',
+            'name'      => 'fix:htmlxml',
+        ],
+        [
+            'command'   => 'npm run fix:json',
+            'condition' => 'npm:fix:json',
+            'name'      => 'fix:json',
+        ],
+        [
+            'command'   => 'php .Build/vendor/psbits/qa/Resources/Quality/phpTools.php fix',
+            'condition' => 'php',
+            'name'      => 'fix:php',
+        ],
+        [
+            'command'   => '.Build/bin/qa throws-fix',
+            'condition' => 'phpstan',
+            'name'      => 'fix:throws',
+        ],
+        [
+            'command'   => '.Build/bin/qa xlf-fix',
+            'condition' => 'xlf',
+            'name'      => 'fix:xlf',
+        ],
+        [
+            'command'   => 'npm run lint:classes',
+            'condition' => 'npm:lint:classes',
+            'name'      => 'lint:classes',
+        ],
+        [
+            'command'   => 'composer normalize --dry-run --diff --no-check-lock --no-update-lock',
+            'condition' => 'always',
+            'name'      => 'lint:composer',
+        ],
+        [
+            'command'   => 'npm run lint:htmlxml',
+            'condition' => 'htmlxml',
+            'name'      => 'lint:htmlxml',
+        ],
+        [
+            'command'   => 'npm run lint:js',
+            'condition' => 'npm:lint:js',
+            'name'      => 'lint:js',
+        ],
+        [
+            'command'   => 'npm run lint:json',
+            'condition' => 'npm:lint:json',
+            'name'      => 'lint:json',
+        ],
+        [
+            'command'   => 'php .Build/vendor/psbits/qa/Resources/Quality/phpTools.php lint',
+            'condition' => 'php',
+            'name'      => 'lint:php',
+        ],
+        [
+            'command'   => 'npm run lint:scss',
+            'condition' => 'npm:lint:scss',
+            'name'      => 'lint:scss',
+        ],
+        [
+            'command'   => 'typoscript-lint --config=.Build/vendor/psbits/qa/Resources/Quality/typoscript-lint.yml --ansi Configuration/TypoScript',
+            'condition' => 'typoscript',
+            'name'      => 'lint:typoscript',
+        ],
+        [
+            'command'   => '.Build/bin/qa xlf-check',
+            'condition' => 'xlf',
+            'name'      => 'lint:xlf',
+        ],
+        [
+            'command'   => 'yamllint -c .Build/vendor/psbits/qa/Resources/Quality/yamllint.yml Configuration',
+            'condition' => 'configuration',
+            'name'      => 'lint:yaml',
+        ],
+        [
+            'command'   => 'sh .Build/vendor/psbits/qa/Resources/Testing/Scripts/runCoverage.sh @additional_args',
+            'condition' => 'tests',
+            'name'      => 'test:coverage',
+        ],
+        [
+            'command'   => 'sh .Build/vendor/psbits/qa/Resources/Testing/Scripts/runCoverage.sh --update-baseline @additional_args',
+            'condition' => 'tests',
+            'name'      => 'test:coverage:update-baseline',
+        ],
+        [
+            'command'   => [
+                'Composer\\Config::disableProcessTimeout',
+                'sh .Build/vendor/psbits/qa/Resources/Testing/Scripts/runDockerTests.sh @additional_args',
+            ],
+            'condition' => 'tests',
+            'name'      => 'test:docker',
+        ],
+        [
+            'command'   => [
+                'php .Build/vendor/psbits/qa/Resources/Testing/renderPhpunitXml.php functional',
+                'php -d memory_limit=1G .Build/bin/phpunit -c .Build/phpunit/FunctionalTests.xml',
+            ],
+            'condition' => 'tests:Functional',
+            'name'      => 'test:functional',
+        ],
+        [
+            'command'   => [
+                'Composer\\Config::disableProcessTimeout',
+                'sh .Build/vendor/psbits/qa/Resources/Testing/Scripts/runLocalTests.sh @additional_args',
+            ],
+            'condition' => 'tests',
+            'name'      => 'test:local',
+        ],
+        [
+            'command'   => [
+                'php .Build/vendor/psbits/qa/Resources/Testing/renderPhpunitXml.php unit',
+                'php -d memory_limit=1G .Build/bin/phpunit -c .Build/phpunit/UnitTests.xml',
+            ],
+            'condition' => 'tests:Unit',
+            'name'      => 'test:unit',
+        ],
+        [
+            'command'   => 'composer validate --no-check-publish',
+            'condition' => 'always',
+            'name'      => 'validate:composer',
+        ],
     ];
 
     /** @var string[] shared skills installed as symlinks by qa sync */
@@ -265,7 +400,10 @@ final class Application
                     $options = array_slice($argv, 2);
 
                     foreach ($options as $option) {
-                        if (!in_array($option, ['--dry-run', '--force'], true)) {
+                        if (!in_array($option, [
+                            '--dry-run',
+                            '--force',
+                        ], true)) {
                             throw new RuntimeException('unknown sync option: ' . $option);
                         }
                     }
@@ -377,20 +515,32 @@ final class Application
             $fixAll[] = '@fix:php';
         }
 
-        $standards = ['fix:all' => $fixAll, 'lint:all' => $lintAll];
-        $testAll   = [];
+        $standards = [
+            'fix:all'  => $fixAll,
+            'lint:all' => $lintAll,
+        ];
+        $testAll = [];
 
-        foreach (['Functional' => 'test:functional', 'Unit' => 'test:unit'] as $suite => $script) {
+        foreach ([
+            'Functional' => 'test:functional',
+            'Unit'       => 'test:unit',
+        ] as $suite => $script) {
             if (self::hasTests($root, $suite)) {
                 $testAll[] = '@' . $script;
             }
         }
 
         if ([] !== $testAll) {
-            $standards['test:all'] = array_merge($testAll, ['@test:local', '@test:docker']);
+            $standards['test:all'] = array_merge($testAll, [
+                '@test:local',
+                '@test:docker',
+            ]);
         }
 
-        $qa = ['@fix:all', '@lint:all'];
+        $qa = [
+            '@fix:all',
+            '@lint:all',
+        ];
 
         if (isset($scripts['test:all']) || isset($standards['test:all'])) {
             $qa[] = '@test:all';
@@ -535,7 +685,12 @@ final class Application
      */
     private static function hasHtmlXmlFiles(string $root): bool
     {
-        foreach (['Classes', 'Configuration', 'Resources', 'Tests'] as $directory) {
+        foreach ([
+            'Classes',
+            'Configuration',
+            'Resources',
+            'Tests',
+        ] as $directory) {
             $path = $root . '/' . $directory;
 
             if (!is_dir($path)) {
@@ -545,7 +700,11 @@ final class Application
             $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS));
 
             foreach ($iterator as $item) {
-                if ($item->isFile() && in_array(strtolower($item->getExtension()), ['html', 'xlf', 'xml'], true)) {
+                if ($item->isFile() && in_array(strtolower($item->getExtension()), [
+                    'html',
+                    'xlf',
+                    'xml',
+                ], true)) {
                     return true;
                 }
             }
@@ -620,7 +779,13 @@ final class Application
             return null;
         }
 
-        $process = new Process(['git', 'rev-parse', '--path-format=absolute', '--git-path', 'hooks'], $root);
+        $process = new Process([
+            'git',
+            'rev-parse',
+            '--path-format=absolute',
+            '--git-path',
+            'hooks',
+        ], $root);
         $process->run();
 
         if (!$process->isSuccessful()) {
@@ -699,24 +864,36 @@ final class Application
 
         foreach (self::NPM_SCRIPTS as $name => $commands) {
             if (!array_key_exists($name, $scripts)) {
-                $actions[$name] = ['action' => 'add', 'command' => $commands['expected']];
+                $actions[$name] = [
+                    'action'  => 'add',
+                    'command' => $commands['expected'],
+                ];
 
                 continue;
             }
 
             if ($scripts[$name] === $commands['expected']) {
-                $actions[$name] = ['action' => 'skip', 'command' => $scripts[$name]];
+                $actions[$name] = [
+                    'action'  => 'skip',
+                    'command' => $scripts[$name],
+                ];
 
                 continue;
             }
 
             if ($scripts[$name] === $commands['legacy']) {
-                $actions[$name] = ['action' => 'update', 'command' => $commands['expected']];
+                $actions[$name] = [
+                    'action'  => 'update',
+                    'command' => $commands['expected'],
+                ];
 
                 continue;
             }
 
-            $actions[$name] = ['action' => $force ? 'replace' : 'conflict', 'command' => $force ? $commands['expected'] : $scripts[$name]];
+            $actions[$name] = [
+                'action'  => $force ? 'replace' : 'conflict',
+                'command' => $force ? $commands['expected'] : $scripts[$name],
+            ];
         }
 
         return $actions;
@@ -1256,7 +1433,20 @@ final class Application
                 continue;
             }
 
-            $verbs = ['add' => ['added', 'add'], 'replace' => ['replaced', 'replace'], 'update' => ['updated', 'update']];
+            $verbs = [
+                'add'     => [
+                    'added',
+                    'add',
+                ],
+                'replace' => [
+                    'replaced',
+                    'replace',
+                ],
+                'update'  => [
+                    'updated',
+                    'update',
+                ],
+            ];
             echo ($dryRun ? 'would ' . $verbs[$action['action']][1] : $verbs[$action['action']][0]) . ' npm script ' . $name . "\n";
             $changed = true;
         }
@@ -1334,7 +1524,10 @@ final class Application
         }
 
         foreach ($standards as $aggregate => $members) {
-            $deviation = self::aggregateDeviations((array) $scripts[$aggregate], $members, in_array($aggregate, ['fix:all', 'qa'], true));
+            $deviation = self::aggregateDeviations((array) $scripts[$aggregate], $members, in_array($aggregate, [
+                'fix:all',
+                'qa',
+            ], true));
 
             if ([] === $deviation['missing'] && [] === $deviation['extra'] && [] === $deviation['duplicates'] && !$deviation['order']) {
                 echo "aggregate {$aggregate} unchanged\n";
@@ -1486,7 +1679,10 @@ final class Application
                 continue;
             }
 
-            $deviation = self::aggregateDeviations((array) $scripts[$aggregate], $members, in_array($aggregate, ['fix:all', 'qa'], true));
+            $deviation = self::aggregateDeviations((array) $scripts[$aggregate], $members, in_array($aggregate, [
+                'fix:all',
+                'qa',
+            ], true));
 
             if ([] === $deviation['missing'] && [] === $deviation['extra'] && [] === $deviation['duplicates'] && !$deviation['order']) {
                 echo "ok: {$aggregate}\n";
@@ -1521,7 +1717,10 @@ final class Application
             try {
                 $constraint = self::parseVersionConstraint($core);
 
-                foreach (['^13.4' => '^2.1', '^14.3' => '^3.1'] as $coreBranch => $toolBranch) {
+                foreach ([
+                    '^13.4' => '^2.1',
+                    '^14.3' => '^3.1',
+                ] as $coreBranch => $toolBranch) {
                     if (Intervals::haveIntersections($constraint, $parser->parseConstraints($coreBranch))) {
                         $branches[] = $toolBranch;
                     }
@@ -1531,14 +1730,21 @@ final class Application
             }
 
             if ([] !== $branches) {
-                $requirements['saschaegerer/phpstan-typo3'] = ['branches' => $branches, 'condition' => 'always'];
+                $requirements['saschaegerer/phpstan-typo3'] = [
+                    'branches'  => $branches,
+                    'condition' => 'always',
+                ];
             }
         }
 
         ksort($requirements);
 
         foreach ($requirements as $package => $requirement) {
-            if (!self::scriptApplicable(['command' => '', 'condition' => $requirement['condition'], 'name' => ''], $root)) {
+            if (!self::scriptApplicable([
+                'command'   => '',
+                'condition' => $requirement['condition'],
+                'name'      => '',
+            ], $root)) {
                 continue;
             }
 

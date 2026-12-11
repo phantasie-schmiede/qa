@@ -34,14 +34,23 @@ final class ThrowsThrowableRuleTest extends TestCase
     public function testMajorFromInstalledJsonResolvesTheCoreMajor(): void
     {
         $file = $this->writeInstalledJson((string) json_encode(['packages' => [
-            ['name' => 'some/other', 'version' => 'v1.2.3'],
-            ['name' => 'typo3/cms-core', 'version' => 'v14.3.10'],
+            [
+                'name'    => 'some/other',
+                'version' => 'v1.2.3',
+            ],
+            [
+                'name'    => 'typo3/cms-core',
+                'version' => 'v14.3.10',
+            ],
         ]], JSON_THROW_ON_ERROR));
 
         self::assertSame(14, ThrowsThrowableRule::majorFromInstalledJson($file));
 
         $file = $this->writeInstalledJson((string) json_encode(['packages' => [
-            ['name' => 'typo3/cms-core', 'version' => 'v13.4.37'],
+            [
+                'name'    => 'typo3/cms-core',
+                'version' => 'v13.4.37',
+            ],
         ]], JSON_THROW_ON_ERROR));
 
         self::assertSame(13, ThrowsThrowableRule::majorFromInstalledJson($file));
@@ -55,15 +64,24 @@ final class ThrowsThrowableRuleTest extends TestCase
     {
         $payloads = [
             (string) json_encode(['packages' => [
-                ['name' => 'some/other', 'version' => 'v14.3.10'],
+                [
+                    'name'    => 'some/other',
+                    'version' => 'v14.3.10',
+                ],
             ]], JSON_THROW_ON_ERROR),
             (string) json_encode(['packages' => []], JSON_THROW_ON_ERROR),
             '{}',
             (string) json_encode(['packages' => [
-                ['name' => 'typo3/cms-core', 'version' => 'dev-main'],
+                [
+                    'name'    => 'typo3/cms-core',
+                    'version' => 'dev-main',
+                ],
             ]], JSON_THROW_ON_ERROR),
             (string) json_encode(['packages' => [
-                ['name' => 'typo3/cms-core', 'version' => ''],
+                [
+                    'name'    => 'typo3/cms-core',
+                    'version' => '',
+                ],
             ]], JSON_THROW_ON_ERROR),
             '{ invalid json',
         ];

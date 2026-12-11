@@ -50,7 +50,10 @@ final class InMemoryListenerProviderTest extends TestCase
 
         $listeners = iterator_to_array($provider->getListenersForEvent(new ProviderTestSubEvent()));
 
-        self::assertSame([$parent, $interface], $listeners);
+        self::assertSame([
+            $parent,
+            $interface,
+        ], $listeners);
     }
 }
 

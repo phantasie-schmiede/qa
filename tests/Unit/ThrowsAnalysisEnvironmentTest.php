@@ -65,7 +65,11 @@ final class ThrowsAnalysisEnvironmentTest extends TestCase
         mkdir($this->root . '/copy/.Build/vendor', 0755, true);
         file_put_contents($this->root . '/copy/.Build/vendor/Dependency.php', '<?php');
 
-        foreach (['.Build/vendor/Dependency.php', '../original/Classes/Service.php', $this->root . '/original/Classes/Service.php'] as $path) {
+        foreach ([
+            '.Build/vendor/Dependency.php',
+            '../original/Classes/Service.php',
+            $this->root . '/original/Classes/Service.php',
+        ] as $path) {
             try {
                 $environment->originalFile($path);
                 self::fail('expected rejection: ' . $path);

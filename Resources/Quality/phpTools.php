@@ -74,7 +74,10 @@ foreach (array_slice($argv, 2) as $path) {
 $tools = [];
 
 if (is_file($root . '/' . $csFixerConfig)) {
-    $arguments = ['fix', '--config=' . $csFixerConfig];
+    $arguments = [
+        'fix',
+        '--config=' . $csFixerConfig,
+    ];
 
     if ('fix' === $mode) {
         $arguments[] = '--verbose';
@@ -97,7 +100,13 @@ if ([] === $tools) {
     exit(1);
 }
 
-$order = 'lint' === $mode ? ['php-cs-fixer', 'phpcs'] : ['phpcbf', 'php-cs-fixer'];
+$order = 'lint' === $mode ? [
+    'php-cs-fixer',
+    'phpcs',
+] : [
+    'phpcbf',
+    'php-cs-fixer',
+];
 chdir($root);
 $failures = 0;
 
@@ -121,7 +130,20 @@ function runTool(string $mode, string $binary, array $arguments): int
 
     fwrite(STDERR, '[' . $mode . '] ' . implode(' ', $command) . "\n");
 
-    $process = proc_open($command, [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
+    $process = proc_open($command, [
+        0 => [
+            'pipe',
+            'r',
+        ],
+        1 => [
+            'pipe',
+            'w',
+        ],
+        2 => [
+            'pipe',
+            'w',
+        ],
+    ], $pipes);
 
     if (false === $process) {
         fwrite(STDERR, 'error: could not start ' . $binary . "\n");

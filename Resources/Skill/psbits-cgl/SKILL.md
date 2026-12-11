@@ -273,3 +273,30 @@ templates of the scope.
   translation does not survive the formatter.
 - Tooling: `lint:htmlxml` / `fix:htmlxml` (the shared Prettier runner -
   see `TOOLING.md`).
+
+### 17. Arrays with two or more items span several lines
+
+A short array literal with two or more items is written across several
+lines: one item per line, indented one level below the line carrying the
+opening bracket, each item with a trailing comma, and the closing bracket
+on a line of its own at the opening bracket's indent:
+
+```php
+foreach ([
+    'tx_news_domain_model_news',
+    'tx_calendarize_domain_model_event',
+] as $table) {
+}
+```
+
+Arrays with zero or one item stay inline (`[]`, `['only']`). An array
+that already spans several lines keeps its layout - the indentation and
+the trailing comma are normalised by `array_indentation` and
+`trailing_comma_in_multiline`. Arrays nested inside a PHP attribute
+(`#[...]`) stay inline, and a function call whose argument array is
+split keeps the call itself compact (the call is not wrapped around the
+array).
+- Tooling: `PSBits/multiline_arrays` (php-cs-fixer). The items are
+  carried over token for token, so nested arrays, comments inside an item
+  and multi-line values keep their content; an array carrying a comment
+  is skipped rather than risk dropping it.

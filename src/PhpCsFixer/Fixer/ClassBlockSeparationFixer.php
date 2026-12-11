@@ -82,8 +82,28 @@ final class ClassBlockSeparationFixer extends AbstractFixer implements Configura
     /**
      * @internal
      */
-    public const string SPACING_ONE           = 'one';
-    private const array MODIFIER_TYPES        = [\T_PRIVATE, \T_PROTECTED, \T_PUBLIC, \T_ABSTRACT, \T_FINAL, \T_STATIC, \T_STRING, \T_NS_SEPARATOR, \T_VAR, CT::T_NULLABLE_TYPE, CT::T_ARRAY_TYPEHINT, CT::T_TYPE_ALTERNATION, CT::T_TYPE_INTERSECTION, CT::T_DISJUNCTIVE_NORMAL_FORM_TYPE_PARENTHESIS_OPEN, CT::T_DISJUNCTIVE_NORMAL_FORM_TYPE_PARENTHESIS_CLOSE, FCT::T_READONLY, FCT::T_PRIVATE_SET, FCT::T_PROTECTED_SET, FCT::T_PUBLIC_SET];
+    public const string SPACING_ONE    = 'one';
+    private const array MODIFIER_TYPES = [
+        \T_PRIVATE,
+        \T_PROTECTED,
+        \T_PUBLIC,
+        \T_ABSTRACT,
+        \T_FINAL,
+        \T_STATIC,
+        \T_STRING,
+        \T_NS_SEPARATOR,
+        \T_VAR,
+        CT::T_NULLABLE_TYPE,
+        CT::T_ARRAY_TYPEHINT,
+        CT::T_TYPE_ALTERNATION,
+        CT::T_TYPE_INTERSECTION,
+        CT::T_DISJUNCTIVE_NORMAL_FORM_TYPE_PARENTHESIS_OPEN,
+        CT::T_DISJUNCTIVE_NORMAL_FORM_TYPE_PARENTHESIS_CLOSE,
+        FCT::T_READONLY,
+        FCT::T_PRIVATE_SET,
+        FCT::T_PROTECTED_SET,
+        FCT::T_PUBLIC_SET,
+    ];
     private const string SPACING_ONLY_IF_META = 'only_if_meta';
 
     /**
@@ -162,7 +182,13 @@ final class ClassBlockSeparationFixer extends AbstractFixer implements Configura
                 ->setAllowedTypes(['array<string, string>'])
                 ->setAllowedValues([static function(array $option): bool {
                     foreach ($option as $type => $spacing) {
-                        $supportedTypes = ['const', 'method', 'property', 'trait_import', 'case'];
+                        $supportedTypes = [
+                            'const',
+                            'method',
+                            'property',
+                            'trait_import',
+                            'case',
+                        ];
 
                         if (!in_array($type, $supportedTypes, true)) {
                             throw new InvalidOptionsException(
@@ -174,7 +200,11 @@ final class ClassBlockSeparationFixer extends AbstractFixer implements Configura
                             );
                         }
 
-                        $supportedSpacings = [self::SPACING_NONE, self::SPACING_ONE, self::SPACING_ONLY_IF_META];
+                        $supportedSpacings = [
+                            self::SPACING_NONE,
+                            self::SPACING_ONE,
+                            self::SPACING_ONLY_IF_META,
+                        ];
 
                         if (!in_array($spacing, $supportedSpacings, true)) {
                             throw new InvalidOptionsException(
@@ -216,7 +246,10 @@ final class ClassBlockSeparationFixer extends AbstractFixer implements Configura
         $numbOfWhiteTokens = $endIndex - $startIndex;
 
         if (0 === $numbOfWhiteTokens) {
-            $tokens->insertAt($startIndex, new Token([T_WHITESPACE, str_repeat($lineEnding, $reqLineCount)]));
+            $tokens->insertAt($startIndex, new Token([
+                T_WHITESPACE,
+                str_repeat($lineEnding, $reqLineCount),
+            ]));
 
             return;
         }
@@ -297,13 +330,19 @@ final class ClassBlockSeparationFixer extends AbstractFixer implements Configura
 
             $aboveElementDocCandidateIndex = $tokens->getPrevNonWhitespace($aboveElement['start']);
 
-            return $tokens[$aboveElementDocCandidateIndex]->isGivenKind([\T_DOC_COMMENT, CT::T_ATTRIBUTE_CLOSE]) ? 2 : 1;
+            return $tokens[$aboveElementDocCandidateIndex]->isGivenKind([
+                \T_DOC_COMMENT,
+                CT::T_ATTRIBUTE_CLOSE,
+            ]) ? 2 : 1;
         }
 
         // self::SPACING_ONLY_IF_META === $spacing
         $aboveElementDocCandidateIndex = $tokens->getPrevNonWhitespace($class['elements'][$elementIndex]['start']);
 
-        return $tokens[$aboveElementDocCandidateIndex]->isGivenKind([\T_DOC_COMMENT, CT::T_ATTRIBUTE_CLOSE]) ? 2 : 1;
+        return $tokens[$aboveElementDocCandidateIndex]->isGivenKind([
+            \T_DOC_COMMENT,
+            CT::T_ATTRIBUTE_CLOSE,
+        ]) ? 2 : 1;
     }
 
     private function findCommentBlockStart(
@@ -408,7 +447,10 @@ final class ClassBlockSeparationFixer extends AbstractFixer implements Configura
         }
 
         // deal with element with a PHPDoc/attribute above it
-        if ($tokens[$nonWhiteAbove]->isGivenKind([\T_DOC_COMMENT, CT::T_ATTRIBUTE_CLOSE])) {
+        if ($tokens[$nonWhiteAbove]->isGivenKind([
+            \T_DOC_COMMENT,
+            CT::T_ATTRIBUTE_CLOSE,
+        ])) {
             // there should be one linebreak between the element and the attribute above it
             $this->correctLineBreaks($tokens, $nonWhiteAbove, $element['start'], 1);
 
@@ -526,13 +568,19 @@ final class ClassBlockSeparationFixer extends AbstractFixer implements Configura
 
             do {
                 $elementEndIndex = $tokens->getNextMeaningfulToken($elementEndIndex);
-            } while ($tokens[$elementEndIndex]->isGivenKind([\T_STRING, \T_NS_SEPARATOR]) || $tokens[$elementEndIndex]->equals(','));
+            } while ($tokens[$elementEndIndex]->isGivenKind([
+                \T_STRING,
+                \T_NS_SEPARATOR,
+            ]) || $tokens[$elementEndIndex]->equals(','));
 
             if (!$tokens[$elementEndIndex]->equals(';')) {
                 $elementEndIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_CURLY_BRACE, $tokens->getNextTokenOfKind($elementIndex, ['{']));
             }
         } else { // 'const', 'property', enum-'case', or 'method' of an interface
-            $elementEndIndex = $tokens->getNextTokenOfKind($elementIndex, [';', '{']);
+            $elementEndIndex = $tokens->getNextTokenOfKind($elementIndex, [
+                ';',
+                '{',
+            ]);
         }
 
         $singleLineElement = true;

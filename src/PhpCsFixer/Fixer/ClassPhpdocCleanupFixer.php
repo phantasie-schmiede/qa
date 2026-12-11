@@ -238,7 +238,13 @@ final class ClassPhpdocCleanupFixer extends AbstractFixer
 
             if (
                 $token->isGivenKind(T_WHITESPACE)
-                || $token->isGivenKind([T_ABSTRACT, T_FINAL, T_PROTECTED, T_PUBLIC, T_READONLY])
+                || $token->isGivenKind([
+                    T_ABSTRACT,
+                    T_FINAL,
+                    T_PROTECTED,
+                    T_PUBLIC,
+                    T_READONLY,
+                ])
             ) {
                 continue;
             }
@@ -314,7 +320,10 @@ final class ClassPhpdocCleanupFixer extends AbstractFixer
                 $lastBreak = strrpos($content, "\n");
 
                 // drop the indentation of the docblock's own line
-                $tokens[$prevIndex] = new Token([T_WHITESPACE, substr($content, 0, $lastBreak + 1)]);
+                $tokens[$prevIndex] = new Token([
+                    T_WHITESPACE,
+                    substr($content, 0, $lastBreak + 1),
+                ]);
             }
 
             if ($nextIndex < $size && $tokens[$nextIndex]->isGivenKind(T_WHITESPACE)) {
@@ -327,7 +336,10 @@ final class ClassPhpdocCleanupFixer extends AbstractFixer
                     $tokens->clearAt($nextIndex);
                 } else {
                     // keep the indentation of the following line
-                    $tokens[$nextIndex] = new Token([T_WHITESPACE, $rest]);
+                    $tokens[$nextIndex] = new Token([
+                        T_WHITESPACE,
+                        $rest,
+                    ]);
                 }
             }
         } elseif ($nextIndex < $size && $tokens[$nextIndex]->isGivenKind(T_WHITESPACE) && !str_contains($tokens[$nextIndex]->getContent(), "\n")) {
@@ -366,7 +378,10 @@ final class ClassPhpdocCleanupFixer extends AbstractFixer
             }
         }
 
-        return [$summary, $tags];
+        return [
+            $summary,
+            $tags,
+        ];
     }
 
     /**
@@ -441,7 +456,12 @@ final class ClassPhpdocCleanupFixer extends AbstractFixer
             return false;
         }
 
-        foreach ([T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM] as $kind) {
+        foreach ([
+            T_CLASS,
+            T_INTERFACE,
+            T_TRAIT,
+            T_ENUM,
+        ] as $kind) {
             if ($tokens->isTokenKindFound($kind)) {
                 return true;
             }
@@ -464,7 +484,12 @@ final class ClassPhpdocCleanupFixer extends AbstractFixer
         $analyzer = new TokensAnalyzer($tokens);
 
         foreach ($tokens as $index => $token) {
-            if (!$token->isGivenKind([T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM])) {
+            if (!$token->isGivenKind([
+                T_CLASS,
+                T_INTERFACE,
+                T_TRAIT,
+                T_ENUM,
+            ])) {
                 continue;
             }
 
@@ -484,7 +509,10 @@ final class ClassPhpdocCleanupFixer extends AbstractFixer
             if (null === $cleaned) {
                 self::removeDocblock($tokens, $docIndex);
             } else {
-                $tokens[$docIndex] = new Token([T_DOC_COMMENT, $cleaned]);
+                $tokens[$docIndex] = new Token([
+                    T_DOC_COMMENT,
+                    $cleaned,
+                ]);
             }
         }
     }

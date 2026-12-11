@@ -32,7 +32,11 @@ final class PhpToolsTest extends TestCase
 
         mkdir($this->root . '/.Build/bin', 0755, true);
 
-        foreach (['php-cs-fixer', 'phpcbf', 'phpcs'] as $tool) {
+        foreach ([
+            'php-cs-fixer',
+            'phpcbf',
+            'phpcs',
+        ] as $tool) {
             $this->writeStub($tool, 0);
         }
     }
@@ -218,7 +222,11 @@ final class PhpToolsTest extends TestCase
         }
 
         $runner  = $this->root . '/.Build/vendor/psbits/qa/Resources/Quality/phpTools.php';
-        $process = new Process(array_merge(['php', $runner, $mode], $paths), $this->root);
+        $process = new Process(array_merge([
+            'php',
+            $runner,
+            $mode,
+        ], $paths), $this->root);
         $process->run();
 
         return [

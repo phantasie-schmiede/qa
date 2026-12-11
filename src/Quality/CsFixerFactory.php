@@ -19,6 +19,7 @@ use PSBits\Qa\PhpCsFixer\Fixer\ClassBlockSeparationFixer;
 use PSBits\Qa\PhpCsFixer\Fixer\ClassPhpdocCleanupFixer;
 use PSBits\Qa\PhpCsFixer\Fixer\EmptyCommentsFixer;
 use PSBits\Qa\PhpCsFixer\Fixer\FunctionImportsFixer;
+use PSBits\Qa\PhpCsFixer\Fixer\MultilineArraysFixer;
 use PSBits\Qa\PhpCsFixer\Fixer\PropertyNamesAlignmentFixer;
 use PSBits\Qa\PhpCsFixer\Fixer\TypedConstantFixer;
 use Symfony\Component\Finder\Exception\DirectoryNotFoundException;
@@ -86,6 +87,7 @@ final class CsFixerFactory
                 new ClassPhpdocCleanupFixer(),
                 new EmptyCommentsFixer(),
                 new FunctionImportsFixer(),
+                new MultilineArraysFixer(),
                 new PropertyNamesAlignmentFixer(),
                 new TypedConstantFixer(),
             ])
@@ -267,6 +269,7 @@ final class CsFixerFactory
                 'PSBits/class_phpdoc_cleanup'     => true,
                 'PSBits/empty_comments'           => true,
                 'PSBits/function_imports'         => true,
+                'PSBits/multiline_arrays'         => true,
                 'PSBits/property_names_alignment' => true,
                 'PSBits/typed_constant'           => true,
                 'single_quote'                    => true,

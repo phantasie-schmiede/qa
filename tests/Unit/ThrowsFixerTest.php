@@ -47,7 +47,10 @@ final class ThrowsFixerTest extends TestCase
         }
 
         if (is_dir($this->root . '/repo/.Build/throws-fix')) {
-            self::assertSame([], array_values(array_diff(scandir($this->root . '/repo/.Build/throws-fix'), ['.', '..'])));
+            self::assertSame([], array_values(array_diff(scandir($this->root . '/repo/.Build/throws-fix'), [
+                '.',
+                '..',
+            ])));
         }
 
         $this->removeTree($this->root);
@@ -227,8 +230,22 @@ final class ThrowsFixerTest extends TestCase
         self::assertSame(0, (new ThrowsFixer($root))->run());
 
         self::assertSame([
-            ['update', '-W', '--no-scripts', '--no-interaction', '--no-progress', '--prefer-dist'],
-            ['update', '-W', '--no-scripts', '--no-interaction', '--no-progress', '--prefer-dist'],
+            [
+                'update',
+                '-W',
+                '--no-scripts',
+                '--no-interaction',
+                '--no-progress',
+                '--prefer-dist',
+            ],
+            [
+                'update',
+                '-W',
+                '--no-scripts',
+                '--no-interaction',
+                '--no-progress',
+                '--prefer-dist',
+            ],
         ], $this->composerCalls($root));
 
         self::assertTempConfigurationCarriesTheNeonExtension($this->phpstanConfigurations($root));
@@ -290,8 +307,22 @@ final class ThrowsFixerTest extends TestCase
         self::assertSame('14.3.10', $installed['packages'][0]['version']);
 
         self::assertSame([
-            ['update', '-W', '--no-scripts', '--no-interaction', '--no-progress', '--prefer-dist'],
-            ['update', '-W', '--no-scripts', '--no-interaction', '--no-progress', '--prefer-dist'],
+            [
+                'update',
+                '-W',
+                '--no-scripts',
+                '--no-interaction',
+                '--no-progress',
+                '--prefer-dist',
+            ],
+            [
+                'update',
+                '-W',
+                '--no-scripts',
+                '--no-interaction',
+                '--no-progress',
+                '--prefer-dist',
+            ],
         ], $this->composerCalls($root));
 
         self::assertTempConfigurationCarriesTheNeonExtension($this->phpstanConfigurations($root));
@@ -319,9 +350,13 @@ final class ThrowsFixerTest extends TestCase
     {
         $root                     = $this->fixtureRepo('^13.4 || ^14.3', '14.3.9', array_fill(0, 4, $this->audit('expected none, declared \\App\\Old')));
         $manifest                 = json_decode(file_get_contents($root . '/composer.json'), true);
-        $manifest['repositories'] = [['options' => ['symlink' => true], 'type' => 'path', 'url' => '../sibling']];
-        $manifest['scripts']      = ['post-update-cmd' => 'touch original-must-not-change'];
-        $manifest['autoload']     = ['psr-4' => ['App\\' => 'src/']];
+        $manifest['repositories'] = [[
+            'options' => ['symlink' => true],
+            'type'    => 'path',
+            'url'     => '../sibling',
+        ]];
+        $manifest['scripts']  = ['post-update-cmd' => 'touch original-must-not-change'];
+        $manifest['autoload'] = ['psr-4' => ['App\\' => 'src/']];
         file_put_contents($root . '/composer.json', json_encode($manifest));
         $this->protectedFiles[$root . '/composer.json'] = file_get_contents($root . '/composer.json');
         putenv('PATH=' . $root . '/.state/bin:' . $this->oldPath);
@@ -385,7 +420,10 @@ final class ThrowsFixerTest extends TestCase
     {
         $file = $this->root . '/composer.json';
         file_put_contents($file, json_encode(['require' => ['typo3/cms-core' => '^13.4 || ^14.3']]));
-        self::assertSame(['13.4', '14.3'], ThrowsFixer::matrixFromComposerJson($file));
+        self::assertSame([
+            '13.4',
+            '14.3',
+        ], ThrowsFixer::matrixFromComposerJson($file));
 
         file_put_contents($file, json_encode(['require' => ['typo3/cms-core' => '^14.3']]));
         self::assertSame(['14.3'], ThrowsFixer::matrixFromComposerJson($file));
@@ -559,12 +597,21 @@ final class ThrowsFixerTest extends TestCase
     ): string {
         $root = $this->root . '/repo';
 
-        foreach (['/.Build/bin', '/.Build/vendor/composer', '/.state/bin', '/Build/Quality', '/src'] as $dir) {
+        foreach ([
+            '/.Build/bin',
+            '/.Build/vendor/composer',
+            '/.state/bin',
+            '/Build/Quality',
+            '/src',
+        ] as $dir) {
             mkdir($root . $dir, 0755, true);
         }
 
         file_put_contents($root . '/composer.json', json_encode(['require' => ['typo3/cms-core' => $coreConstraint]]));
-        file_put_contents($root . '/.Build/vendor/composer/installed.json', json_encode(['packages' => [['name' => 'typo3/cms-core', 'version' => $installedVersion]]]));
+        file_put_contents($root . '/.Build/vendor/composer/installed.json', json_encode(['packages' => [[
+            'name'    => 'typo3/cms-core',
+            'version' => $installedVersion,
+        ]]]));
         file_put_contents($root . '/.Build/vendor/keep-me.txt', 'wiped on core major switch');
         file_put_contents($root . '/Build/Quality/phpstan.neon.dist', "parameters:\n    level: 0\n");
         file_put_contents($root . '/.state/responses.json', json_encode($responses));
@@ -594,7 +641,13 @@ final class ThrowsFixerTest extends TestCase
         putenv('PATH=' . $root . '/.state/bin:' . $this->oldPath);
         file_put_contents($root . '/composer.lock', 'original lock');
 
-        foreach (['composer.json', 'composer.lock', '.Build/vendor/keep-me.txt', '.Build/vendor/composer/installed.json', '.Build/bin/phpstan'] as $file) {
+        foreach ([
+            'composer.json',
+            'composer.lock',
+            '.Build/vendor/keep-me.txt',
+            '.Build/vendor/composer/installed.json',
+            '.Build/bin/phpstan',
+        ] as $file) {
             $this->protectedFiles[$root . '/' . $file] = file_get_contents($root . '/' . $file);
         }
 

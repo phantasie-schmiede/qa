@@ -26,11 +26,20 @@ final class ApplicationTest extends TestCase
         'audit:composer'    => 'composer audit --abandoned=report',
         'fix:all'           => ['@fix:php'],
         'fix:php'           => 'php .Build/vendor/psbits/qa/Resources/Quality/phpTools.php fix',
-        'lint:all'          => ['@analyze:php', '@audit:composer', '@lint:php', '@validate:composer'],
+        'lint:all'          => [
+            '@analyze:php',
+            '@audit:composer',
+            '@lint:php',
+            '@validate:composer',
+        ],
         'lint:php'          => 'php .Build/vendor/psbits/qa/Resources/Quality/phpTools.php lint',
         'post-install-cmd'  => ['.Build/bin/qa sync'],
         'post-update-cmd'   => ['.Build/bin/qa sync'],
-        'qa'                => ['@fix:all', '@lint:all', '@test:all'],
+        'qa'                => [
+            '@fix:all',
+            '@lint:all',
+            '@test:all',
+        ],
         'test:all'          => ['@test:unit'],
         'test:unit'         => 'phpunit',
         'validate:composer' => 'composer validate --no-check-publish',
@@ -61,14 +70,24 @@ final class ApplicationTest extends TestCase
     {
         $this->root = sys_get_temp_dir() . '/psbits-qa-app-' . bin2hex(random_bytes(6));
 
-        foreach (['psbits-qa', 'psbits-cgl', 'psbits-foundation', 'psbits-v14-compat'] as $skill) {
+        foreach ([
+            'psbits-qa',
+            'psbits-cgl',
+            'psbits-foundation',
+            'psbits-v14-compat',
+        ] as $skill) {
             $skillDir = $this->root . '/.Build/vendor/psbits/qa/Resources/Skill/' . $skill;
             mkdir($skillDir, 0755, true);
             file_put_contents($skillDir . '/SKILL.md', "# Skill\n");
         }
 
         file_put_contents($this->root . '/composer.json', "{}\n");
-        (new Process(['git', 'init', '--quiet', $this->root]))->mustRun();
+        (new Process([
+            'git',
+            'init',
+            '--quiet',
+            $this->root,
+        ]))->mustRun();
     }
 
     /**
@@ -84,13 +103,34 @@ final class ApplicationTest extends TestCase
     public static function conflictingPaths(): array
     {
         return [
-            'hook'                      => ['.git/hooks/pre-commit', 'file'],
-            'hook symlink'              => ['.git/hooks/pre-commit', 'symlink'],
-            'missing skill link target' => ['.opencode/skills/psbits-qa', 'broken symlink'],
-            'skill directory'           => ['.opencode/skills/psbits-qa', 'directory'],
-            'skill symlink'             => ['.opencode/skills/psbits-qa', 'symlink'],
-            'workflow'                  => ['.github/workflows/ci.yml', 'file'],
-            'workflow symlink'          => ['.github/workflows/ci.yml', 'symlink'],
+            'hook'                      => [
+                '.git/hooks/pre-commit',
+                'file',
+            ],
+            'hook symlink'              => [
+                '.git/hooks/pre-commit',
+                'symlink',
+            ],
+            'missing skill link target' => [
+                '.opencode/skills/psbits-qa',
+                'broken symlink',
+            ],
+            'skill directory'           => [
+                '.opencode/skills/psbits-qa',
+                'directory',
+            ],
+            'skill symlink'             => [
+                '.opencode/skills/psbits-qa',
+                'symlink',
+            ],
+            'workflow'                  => [
+                '.github/workflows/ci.yml',
+                'file',
+            ],
+            'workflow symlink'          => [
+                '.github/workflows/ci.yml',
+                'symlink',
+            ],
         ];
     }
 
@@ -98,14 +138,46 @@ final class ApplicationTest extends TestCase
     public static function devRequirementConstraints(): array
     {
         return [
-            'alternative syntax' => ['>=2.1 <4.0', '^13.4 || ^14.3', false],
-            'both branches'      => ['^2.1 || ^3.1', '^13.4 || ^14.3', false],
-            'invalid constraint' => ['not-a-version', '^13.4 || ^14.3', true],
-            'missing v14 branch' => ['^2.1', '^13.4 || ^14.3', true],
-            'narrower branches'  => ['^2.2 || ^3.1', '^13.4 || ^14.3', false],
-            'v13 only'           => ['^2.1', '^13.4', false],
-            'v14 only'           => ['^3.1', '^14.3', false],
-            'wrong v13 branch'   => ['^3.1', '^13.4', true],
+            'alternative syntax' => [
+                '>=2.1 <4.0',
+                '^13.4 || ^14.3',
+                false,
+            ],
+            'both branches'      => [
+                '^2.1 || ^3.1',
+                '^13.4 || ^14.3',
+                false,
+            ],
+            'invalid constraint' => [
+                'not-a-version',
+                '^13.4 || ^14.3',
+                true,
+            ],
+            'missing v14 branch' => [
+                '^2.1',
+                '^13.4 || ^14.3',
+                true,
+            ],
+            'narrower branches'  => [
+                '^2.2 || ^3.1',
+                '^13.4 || ^14.3',
+                false,
+            ],
+            'v13 only'           => [
+                '^2.1',
+                '^13.4',
+                false,
+            ],
+            'v14 only'           => [
+                '^3.1',
+                '^14.3',
+                false,
+            ],
+            'wrong v13 branch'   => [
+                '^3.1',
+                '^13.4',
+                true,
+            ],
         ];
     }
 
@@ -113,11 +185,54 @@ final class ApplicationTest extends TestCase
     public static function invalidAggregates(): array
     {
         return [
-            'duplicate fix'  => ['fix:all', ['@fix:composer', '@fix:throws', '@fix:php', '@fix:php'], 'duplicates: @fix:php'],
-            'duplicate lint' => ['lint:all', ['@analyze:php', '@audit:composer', '@lint:composer', '@lint:php', '@validate:composer', '@lint:php'], 'duplicates: @lint:php'],
-            'duplicate qa'   => ['qa', ['@fix:all', '@lint:all', '@lint:all'], 'duplicates: @lint:all'],
-            'fix order'      => ['fix:all', ['@fix:php', '@fix:throws', '@fix:composer'], 'order differs'],
-            'qa order'       => ['qa', ['@lint:all', '@fix:all'], 'order differs'],
+            'duplicate fix'  => [
+                'fix:all',
+                [
+                    '@fix:composer',
+                    '@fix:throws',
+                    '@fix:php',
+                    '@fix:php',
+                ],
+                'duplicates: @fix:php',
+            ],
+            'duplicate lint' => [
+                'lint:all',
+                [
+                    '@analyze:php',
+                    '@audit:composer',
+                    '@lint:composer',
+                    '@lint:php',
+                    '@validate:composer',
+                    '@lint:php',
+                ],
+                'duplicates: @lint:php',
+            ],
+            'duplicate qa'   => [
+                'qa',
+                [
+                    '@fix:all',
+                    '@lint:all',
+                    '@lint:all',
+                ],
+                'duplicates: @lint:all',
+            ],
+            'fix order'      => [
+                'fix:all',
+                [
+                    '@fix:php',
+                    '@fix:throws',
+                    '@fix:composer',
+                ],
+                'order differs',
+            ],
+            'qa order'       => [
+                'qa',
+                [
+                    '@lint:all',
+                    '@fix:all',
+                ],
+                'order differs',
+            ],
         ];
     }
 
@@ -125,19 +240,45 @@ final class ApplicationTest extends TestCase
     public static function redundantDevConstraints(): array
     {
         return [
-            'broader constraint'    => ['^3.0', true],
-            'disjoint constraint'   => ['^2.0', false],
-            'equivalent syntax'     => ['>=3.95.0 <4.0.0', true],
-            'identical constraint'  => ['^3.95', true],
-            'narrower pin'          => ['~3.95.0', false],
-            'partially overlapping' => ['>=3.0 <3.96', false],
+            'broader constraint'    => [
+                '^3.0',
+                true,
+            ],
+            'disjoint constraint'   => [
+                '^2.0',
+                false,
+            ],
+            'equivalent syntax'     => [
+                '>=3.95.0 <4.0.0',
+                true,
+            ],
+            'identical constraint'  => [
+                '^3.95',
+                true,
+            ],
+            'narrower pin'          => [
+                '~3.95.0',
+                false,
+            ],
+            'partially overlapping' => [
+                '>=3.0 <3.96',
+                false,
+            ],
         ];
     }
 
     /** @return array<string, array{list<string>}> */
     public static function suites(): array
     {
-        return ['both' => [['Unit', 'Functional']], 'functional' => [['Functional']], 'none' => [[]], 'unit' => [['Unit']]];
+        return [
+            'both'       => [[
+                'Unit',
+                'Functional',
+            ]],
+            'functional' => [['Functional']],
+            'none'       => [[]],
+            'unit'       => [['Unit']],
+        ];
     }
 
     /**
@@ -167,7 +308,10 @@ final class ApplicationTest extends TestCase
     {
         $this->writeRepositoryFixtures(self::MINIMAL_SCRIPTS, false, false);
         $this->writeHtmlXmlFile();
-        $this->writeNpmScripts(['fix:htmlxml', 'lint:htmlxml'], self::LEGACY_PRETTIER_COMMANDS);
+        $this->writeNpmScripts([
+            'fix:htmlxml',
+            'lint:htmlxml',
+        ], self::LEGACY_PRETTIER_COMMANDS);
         chdir($this->root);
 
         [$exit, $output] = $this->check();
@@ -217,7 +361,10 @@ final class ApplicationTest extends TestCase
     {
         $this->writeRepositoryFixtures();
         chdir($this->root);
-        self::assertSame(0, Application::execute(['qa', 'sync']));
+        self::assertSame(0, Application::execute([
+            'qa',
+            'sync',
+        ]));
 
         $scripts = $this->composerScripts();
         $this->writeRepositoryFixtures($scripts, true, true, false);
@@ -236,7 +383,10 @@ final class ApplicationTest extends TestCase
     {
         $this->writeRepositoryFixtures();
         chdir($this->root);
-        self::assertSame(0, Application::execute(['qa', 'sync']));
+        self::assertSame(0, Application::execute([
+            'qa',
+            'sync',
+        ]));
 
         file_put_contents($this->root . '/.gitignore', "/node_modules/\n");
 
@@ -244,7 +394,15 @@ final class ApplicationTest extends TestCase
 
         self::assertSame(1, $exit);
 
-        foreach (['/.Build/', '/.php-cs-fixer.cache', '/Build/Quality/.phpstan/', '/composer-matrix.json', '/composer-matrix.lock', '/packages/autoload-tests/', '/var/'] as $entry) {
+        foreach ([
+            '/.Build/',
+            '/.php-cs-fixer.cache',
+            '/Build/Quality/.phpstan/',
+            '/composer-matrix.json',
+            '/composer-matrix.lock',
+            '/packages/autoload-tests/',
+            '/var/',
+        ] as $entry) {
             self::assertStringContainsString('FAIL: gitignore entry ' . $entry . ' missing (run qa sync and commit)', $output);
         }
     }
@@ -256,7 +414,10 @@ final class ApplicationTest extends TestCase
     {
         $this->writeRepositoryFixtures();
         chdir($this->root);
-        self::assertSame(0, Application::execute(['qa', 'sync']));
+        self::assertSame(0, Application::execute([
+            'qa',
+            'sync',
+        ]));
 
         $scripts = $this->composerScripts();
         unset($scripts['lint:xlf']);
@@ -274,9 +435,15 @@ final class ApplicationTest extends TestCase
     public function testCheckFailsOnMissingSingleSkillLink(): void
     {
         chdir($this->root);
-        Application::execute(['qa', 'sync']);
+        Application::execute([
+            'qa',
+            'sync',
+        ]);
         unlink($this->root . '/.opencode/skills/psbits-foundation');
-        self::assertSame(1, Application::execute(['qa', 'check']));
+        self::assertSame(1, Application::execute([
+            'qa',
+            'check',
+        ]));
     }
 
     /**
@@ -286,9 +453,15 @@ final class ApplicationTest extends TestCase
     public function testCheckFailsOnMissingSkillTarget(): void
     {
         chdir($this->root);
-        Application::execute(['qa', 'sync']);
+        Application::execute([
+            'qa',
+            'sync',
+        ]);
         $this->removeTree($this->root . '/.Build/vendor/psbits/qa/Resources/Skill');
-        self::assertSame(1, Application::execute(['qa', 'check']));
+        self::assertSame(1, Application::execute([
+            'qa',
+            'check',
+        ]));
     }
 
     /**
@@ -300,7 +473,10 @@ final class ApplicationTest extends TestCase
         $this->writeConfiguration();
         $this->writeCsFixerShim();
         chdir($this->root);
-        self::assertSame(0, Application::execute(['qa', 'sync']));
+        self::assertSame(0, Application::execute([
+            'qa',
+            'sync',
+        ]));
 
         $scripts = $this->composerScripts();
         unset($scripts['lint:typoscript']);
@@ -321,10 +497,16 @@ final class ApplicationTest extends TestCase
         $workflow = $this->root . '/.github/workflows/ci.yml';
         mkdir(dirname($workflow), 0755, true);
         file_put_contents($workflow, "# This file is managed by `qa sync`\nname: CI\n# stale\n");
-        self::assertSame(0, Application::execute(['qa', 'sync']));
+        self::assertSame(0, Application::execute([
+            'qa',
+            'sync',
+        ]));
         self::assertFileEquals($workflow, __DIR__ . '/../../Resources/CI/ci.yml');
         file_put_contents($workflow, "name: CI\n# drifted\n");
-        self::assertSame(1, Application::execute(['qa', 'check']));
+        self::assertSame(1, Application::execute([
+            'qa',
+            'check',
+        ]));
     }
 
     /**
@@ -333,9 +515,15 @@ final class ApplicationTest extends TestCase
     public function testCheckFailsOnTamperedHook(): void
     {
         chdir($this->root);
-        Application::execute(['qa', 'sync']);
+        Application::execute([
+            'qa',
+            'sync',
+        ]);
         file_put_contents($this->root . '/.git/hooks/pre-commit', "echo tampered\n");
-        self::assertSame(1, Application::execute(['qa', 'check']));
+        self::assertSame(1, Application::execute([
+            'qa',
+            'check',
+        ]));
     }
 
     /**
@@ -366,8 +554,14 @@ final class ApplicationTest extends TestCase
     public function testCheckPassesAfterSync(): void
     {
         chdir($this->root);
-        self::assertSame(0, Application::execute(['qa', 'sync']));
-        self::assertSame(0, Application::execute(['qa', 'check']));
+        self::assertSame(0, Application::execute([
+            'qa',
+            'sync',
+        ]));
+        self::assertSame(0, Application::execute([
+            'qa',
+            'check',
+        ]));
     }
 
     /**
@@ -377,15 +571,33 @@ final class ApplicationTest extends TestCase
     {
         $this->writeRepositoryFixtures();
         chdir($this->root);
-        self::assertSame(0, Application::execute(['qa', 'sync']));
+        self::assertSame(0, Application::execute([
+            'qa',
+            'sync',
+        ]));
 
         // The maintainer aligns the aggregates with the reported standard.
         $scripts             = $this->composerScripts();
-        $scripts['lint:all'] = ['@analyze:php', '@audit:composer', '@lint:composer', '@lint:php', '@lint:xlf', '@validate:composer'];
-        $scripts['fix:all']  = ['@fix:composer', '@fix:throws', '@fix:xlf', '@fix:php'];
+        $scripts['lint:all'] = [
+            '@analyze:php',
+            '@audit:composer',
+            '@lint:composer',
+            '@lint:php',
+            '@lint:xlf',
+            '@validate:composer',
+        ];
+        $scripts['fix:all'] = [
+            '@fix:composer',
+            '@fix:throws',
+            '@fix:xlf',
+            '@fix:php',
+        ];
         $this->writeRepositoryFixtures($scripts);
 
-        self::assertSame(0, Application::execute(['qa', 'check']));
+        self::assertSame(0, Application::execute([
+            'qa',
+            'check',
+        ]));
     }
 
     /**
@@ -411,7 +623,21 @@ final class ApplicationTest extends TestCase
         file_put_contents($file, json_encode($data, JSON_THROW_ON_ERROR));
         $before = file_get_contents($file);
 
-        foreach ([['qa', 'sync'], ['qa', 'sync', '--dry-run'], ['qa', 'check']] as $command) {
+        foreach ([
+            [
+                'qa',
+                'sync',
+            ],
+            [
+                'qa',
+                'sync',
+                '--dry-run',
+            ],
+            [
+                'qa',
+                'check',
+            ],
+        ] as $command) {
             ob_start();
             $exit   = Application::execute($command);
             $output = (string) ob_get_clean();
@@ -454,7 +680,13 @@ final class ApplicationTest extends TestCase
         $output = $this->sync();
         self::assertStringNotContainsString('warning: require-dev.', $output);
 
-        foreach (['helmich/typo3-typoscript-lint', 'phpstan/phpstan', 'phpunit/phpunit', 'saschaegerer/phpstan-typo3', 'typo3/testing-framework'] as $package) {
+        foreach ([
+            'helmich/typo3-typoscript-lint',
+            'phpstan/phpstan',
+            'phpunit/phpunit',
+            'saschaegerer/phpstan-typo3',
+            'typo3/testing-framework',
+        ] as $package) {
             self::assertStringNotContainsString('warning: require-dev.' . $package, $output);
         }
     }
@@ -480,7 +712,21 @@ final class ApplicationTest extends TestCase
         file_put_contents($file, json_encode($data, JSON_THROW_ON_ERROR));
         $before = file_get_contents($file);
 
-        foreach ([['qa', 'sync'], ['qa', 'sync', '--dry-run'], ['qa', 'check']] as $command) {
+        foreach ([
+            [
+                'qa',
+                'sync',
+            ],
+            [
+                'qa',
+                'sync',
+                '--dry-run',
+            ],
+            [
+                'qa',
+                'check',
+            ],
+        ] as $command) {
             ob_start();
             $exit   = Application::execute($command);
             $output = (string) ob_get_clean();
@@ -499,7 +745,14 @@ final class ApplicationTest extends TestCase
     public function testSyncAddsCompleteToolchainToCompleteRepository(): void
     {
         $this->writeRepositoryFixtures(self::MINIMAL_SCRIPTS);
-        $this->writeNpmScripts(['fix:classes', 'fix:htmlxml', 'fix:json', 'lint:classes', 'lint:htmlxml', 'lint:json']);
+        $this->writeNpmScripts([
+            'fix:classes',
+            'fix:htmlxml',
+            'fix:json',
+            'lint:classes',
+            'lint:htmlxml',
+            'lint:json',
+        ]);
         $this->writeConfiguration();
         $this->writeCsFixerShim();
         $this->writePhpcsShim();
@@ -535,11 +788,35 @@ final class ApplicationTest extends TestCase
         );
         self::assertSame('yamllint -c .Build/vendor/psbits/qa/Resources/Quality/yamllint.yml Configuration', $scripts['lint:yaml']);
         self::assertSame(
-            ['@analyze:php', '@audit:composer', '@lint:classes', '@lint:composer', '@lint:htmlxml', '@lint:json', '@lint:php', '@lint:typoscript', '@lint:xlf', '@lint:yaml', '@validate:composer'],
+            [
+                '@analyze:php',
+                '@audit:composer',
+                '@lint:classes',
+                '@lint:composer',
+                '@lint:htmlxml',
+                '@lint:json',
+                '@lint:php',
+                '@lint:typoscript',
+                '@lint:xlf',
+                '@lint:yaml',
+                '@validate:composer',
+            ],
             $scripts['lint:all'],
         );
-        self::assertSame(['@fix:classes', '@fix:composer', '@fix:htmlxml', '@fix:json', '@fix:throws', '@fix:xlf', '@fix:php'], $scripts['fix:all']);
-        self::assertSame(['@fix:all', '@lint:all', '@test:all'], $scripts['qa']);
+        self::assertSame([
+            '@fix:classes',
+            '@fix:composer',
+            '@fix:htmlxml',
+            '@fix:json',
+            '@fix:throws',
+            '@fix:xlf',
+            '@fix:php',
+        ], $scripts['fix:all']);
+        self::assertSame([
+            '@fix:all',
+            '@lint:all',
+            '@test:all',
+        ], $scripts['qa']);
         /*
          * The npm scripts are already managed: the sync must keep the
          * shared Prettier runner commands untouched.
@@ -548,7 +825,10 @@ final class ApplicationTest extends TestCase
             self::PRETTIER_RUNNER_COMMANDS,
             array_intersect_key($this->npmScripts(), self::PRETTIER_RUNNER_COMMANDS),
         );
-        self::assertSame(0, Application::execute(['qa', 'check']));
+        self::assertSame(0, Application::execute([
+            'qa',
+            'check',
+        ]));
     }
 
     /**
@@ -622,9 +902,17 @@ final class ApplicationTest extends TestCase
         self::assertArrayNotHasKey('lint:classes', $scripts);
         self::assertArrayNotHasKey('lint:json', $scripts);
         self::assertArrayNotHasKey('fix:json', $scripts);
-        self::assertSame(['@audit:composer', '@lint:composer', '@validate:composer'], $scripts['lint:all']);
+        self::assertSame([
+            '@audit:composer',
+            '@lint:composer',
+            '@validate:composer',
+        ], $scripts['lint:all']);
         self::assertSame(['@fix:composer'], $scripts['fix:all']);
-        self::assertSame(['@fix:all', '@lint:all', '@test:all'], $scripts['qa']);
+        self::assertSame([
+            '@fix:all',
+            '@lint:all',
+            '@test:all',
+        ], $scripts['qa']);
     }
 
     /**
@@ -713,7 +1001,11 @@ final class ApplicationTest extends TestCase
         self::assertStringContainsString('FAIL: npm script lint:htmlxml missing', $output);
 
         ob_start();
-        $exit   = Application::execute(['qa', 'sync', '--dry-run']);
+        $exit = Application::execute([
+            'qa',
+            'sync',
+            '--dry-run',
+        ]);
         $output = (string) ob_get_clean();
         self::assertSame(0, $exit);
         self::assertStringContainsString('would add npm script lint:htmlxml', $output);
@@ -743,7 +1035,10 @@ final class ApplicationTest extends TestCase
     #[DataProvider('suites')]
     public function testSyncAddsScriptsForActualTestSuites(array $suites): void
     {
-        foreach (['Unit', 'Functional'] as $suite) {
+        foreach ([
+            'Unit',
+            'Functional',
+        ] as $suite) {
             mkdir($this->root . '/Tests/' . $suite . '/Nested', 0755, true);
             file_put_contents($this->root . '/Tests/' . $suite . '/Fixture.php', '<?php');
 
@@ -756,24 +1051,40 @@ final class ApplicationTest extends TestCase
         $this->sync();
         $scripts = $this->composerScripts();
 
-        foreach (['Functional' => 'test:functional', 'Unit' => 'test:unit'] as $suite => $script) {
+        foreach ([
+            'Functional' => 'test:functional',
+            'Unit'       => 'test:unit',
+        ] as $suite => $script) {
             self::assertSame(in_array($suite, $suites, true), isset($scripts[$script]));
         }
 
-        foreach (['test:local', 'test:docker', 'test:coverage', 'test:coverage:update-baseline', 'test:all', 'docker:images'] as $script) {
+        foreach ([
+            'test:local',
+            'test:docker',
+            'test:coverage',
+            'test:coverage:update-baseline',
+            'test:all',
+            'docker:images',
+        ] as $script) {
             self::assertSame([] !== $suites, isset($scripts[$script]));
         }
 
         if ([] !== $suites) {
             $members = [];
 
-            foreach (['Functional' => '@test:functional', 'Unit' => '@test:unit'] as $suite => $member) {
+            foreach ([
+                'Functional' => '@test:functional',
+                'Unit'       => '@test:unit',
+            ] as $suite => $member) {
                 if (in_array($suite, $suites, true)) {
                     $members[] = $member;
                 }
             }
 
-            self::assertSame(array_merge($members, ['@test:local', '@test:docker']), $scripts['test:all']);
+            self::assertSame(array_merge($members, [
+                '@test:local',
+                '@test:docker',
+            ]), $scripts['test:all']);
             self::assertContains('@test:all', $scripts['qa']);
         }
 
@@ -805,7 +1116,12 @@ final class ApplicationTest extends TestCase
         self::assertSame('.Build/bin/qa xlf-check', $scripts['lint:xlf']);
         self::assertSame('.Build/bin/qa xlf-fix', $scripts['fix:xlf']);
         self::assertSame('.Build/bin/qa throws-fix', $scripts['fix:throws']);
-        self::assertSame(['@analyze:php', '@audit:composer', '@lint:php', '@validate:composer'], $scripts['lint:all']);
+        self::assertSame([
+            '@analyze:php',
+            '@audit:composer',
+            '@lint:php',
+            '@validate:composer',
+        ], $scripts['lint:all']);
         self::assertSame(['@fix:php'], $scripts['fix:all']);
         self::assertStringContainsString('hint: lint:all deviates from the expected standard', $output);
         self::assertStringContainsString('missing: @lint:composer, @lint:xlf', $output);
@@ -822,7 +1138,14 @@ final class ApplicationTest extends TestCase
 
         $output = $this->sync();
 
-        foreach (['/.php-cs-fixer.cache', '/Build/Quality/.phpstan/', '/composer-matrix.json', '/composer-matrix.lock', '/packages/autoload-tests/', '/var/'] as $entry) {
+        foreach ([
+            '/.php-cs-fixer.cache',
+            '/Build/Quality/.phpstan/',
+            '/composer-matrix.json',
+            '/composer-matrix.lock',
+            '/packages/autoload-tests/',
+            '/var/',
+        ] as $entry) {
             self::assertStringContainsString('added gitignore entry ' . $entry, $output);
         }
 
@@ -830,8 +1153,20 @@ final class ApplicationTest extends TestCase
 
         // The maintainer aligns the aggregates with the reported standard.
         $scripts             = $this->composerScripts();
-        $scripts['lint:all'] = ['@analyze:php', '@audit:composer', '@lint:composer', '@lint:php', '@lint:xlf', '@validate:composer'];
-        $scripts['fix:all']  = ['@fix:composer', '@fix:throws', '@fix:xlf', '@fix:php'];
+        $scripts['lint:all'] = [
+            '@analyze:php',
+            '@audit:composer',
+            '@lint:composer',
+            '@lint:php',
+            '@lint:xlf',
+            '@validate:composer',
+        ];
+        $scripts['fix:all'] = [
+            '@fix:composer',
+            '@fix:throws',
+            '@fix:xlf',
+            '@fix:php',
+        ];
         $this->writeRepositoryFixtures($scripts);
 
         self::assertSame(0, $this->check()[0]);
@@ -844,7 +1179,12 @@ final class ApplicationTest extends TestCase
     public function testSyncAppliesNpmScriptConditionsPerPackageJson(): void
     {
         $this->writeRepositoryFixtures(self::MINIMAL_SCRIPTS, withXlf: false, withPhpstan: false);
-        $this->writeNpmScripts(['fix:json', 'lint:js', 'lint:json', 'lint:scss']);
+        $this->writeNpmScripts([
+            'fix:json',
+            'lint:js',
+            'lint:json',
+            'lint:scss',
+        ]);
         chdir($this->root);
 
         $this->sync();
@@ -859,8 +1199,18 @@ final class ApplicationTest extends TestCase
         self::assertArrayNotHasKey('fix:htmlxml', $scripts);
         self::assertArrayNotHasKey('fix:throws', $scripts);
         self::assertArrayNotHasKey('lint:xlf', $scripts);
-        self::assertSame(['@audit:composer', '@lint:composer', '@lint:js', '@lint:json', '@lint:scss', '@validate:composer'], $scripts['lint:all']);
-        self::assertSame(['@fix:composer', '@fix:json'], $scripts['fix:all']);
+        self::assertSame([
+            '@audit:composer',
+            '@lint:composer',
+            '@lint:js',
+            '@lint:json',
+            '@lint:scss',
+            '@validate:composer',
+        ], $scripts['lint:all']);
+        self::assertSame([
+            '@fix:composer',
+            '@fix:json',
+        ], $scripts['fix:all']);
     }
 
     /**
@@ -871,15 +1221,31 @@ final class ApplicationTest extends TestCase
         $this->writeRepositoryFixtures(self::MINIMAL_SCRIPTS, false, false);
         $this->writeHtmlXmlFile();
         $this->writeNpmScripts(
-            ['fix:htmlxml', 'lint:htmlxml'],
-            ['fix:htmlxml' => self::PRETTIER_RUNNER_COMMANDS['fix:htmlxml'], 'lint:htmlxml' => 'prettier --check "Resources/**/*.html"'],
+            [
+                'fix:htmlxml',
+                'lint:htmlxml',
+            ],
+            [
+                'fix:htmlxml'  => self::PRETTIER_RUNNER_COMMANDS['fix:htmlxml'],
+                'lint:htmlxml' => 'prettier --check "Resources/**/*.html"',
+            ],
         );
         chdir($this->root);
 
         $before   = file_get_contents($this->root . '/package.json');
         $composer = file_get_contents($this->root . '/composer.json');
 
-        foreach ([['qa', 'sync'], ['qa', 'sync', '--dry-run']] as $arguments) {
+        foreach ([
+            [
+                'qa',
+                'sync',
+            ],
+            [
+                'qa',
+                'sync',
+                '--dry-run',
+            ],
+        ] as $arguments) {
             ob_start();
             $exit   = Application::execute($arguments);
             $output = (string) ob_get_clean();
@@ -890,7 +1256,11 @@ final class ApplicationTest extends TestCase
         }
 
         // qa sync --force explicitly replaces the custom command.
-        self::assertSame(0, Application::execute(['qa', 'sync', '--force']));
+        self::assertSame(0, Application::execute([
+            'qa',
+            'sync',
+            '--force',
+        ]));
         self::assertSame(
             self::PRETTIER_RUNNER_COMMANDS,
             array_intersect_key($this->npmScripts(), self::PRETTIER_RUNNER_COMMANDS),
@@ -908,11 +1278,23 @@ final class ApplicationTest extends TestCase
         $this->writeRepositoryFixtures($scripts);
         chdir($this->root);
 
-        self::assertSame(0, Application::execute(['qa', 'sync']));
+        self::assertSame(0, Application::execute([
+            'qa',
+            'sync',
+        ]));
 
         $scripts = $this->composerScripts();
-        self::assertSame(['@fix:composer', '@fix:throws', '@fix:xlf', '@fix:php'], $scripts['fix:all']);
-        self::assertSame(['@fix:all', '@lint:all', '@test:all'], $scripts['qa']);
+        self::assertSame([
+            '@fix:composer',
+            '@fix:throws',
+            '@fix:xlf',
+            '@fix:php',
+        ], $scripts['fix:all']);
+        self::assertSame([
+            '@fix:all',
+            '@lint:all',
+            '@test:all',
+        ], $scripts['qa']);
     }
 
     /**
@@ -925,7 +1307,15 @@ final class ApplicationTest extends TestCase
 
         $output = $this->sync();
 
-        foreach (['/.Build/', '/.php-cs-fixer.cache', '/Build/Quality/.phpstan/', '/composer-matrix.json', '/composer-matrix.lock', '/packages/autoload-tests/', '/var/'] as $entry) {
+        foreach ([
+            '/.Build/',
+            '/.php-cs-fixer.cache',
+            '/Build/Quality/.phpstan/',
+            '/composer-matrix.json',
+            '/composer-matrix.lock',
+            '/packages/autoload-tests/',
+            '/var/',
+        ] as $entry) {
             self::assertStringContainsString('added gitignore entry ' . $entry, $output);
         }
 
@@ -933,8 +1323,20 @@ final class ApplicationTest extends TestCase
 
         // The maintainer aligns the aggregates with the reported standard.
         $scripts             = $this->composerScripts();
-        $scripts['lint:all'] = ['@analyze:php', '@audit:composer', '@lint:composer', '@lint:php', '@lint:xlf', '@validate:composer'];
-        $scripts['fix:all']  = ['@fix:composer', '@fix:throws', '@fix:xlf', '@fix:php'];
+        $scripts['lint:all'] = [
+            '@analyze:php',
+            '@audit:composer',
+            '@lint:composer',
+            '@lint:php',
+            '@lint:xlf',
+            '@validate:composer',
+        ];
+        $scripts['fix:all'] = [
+            '@fix:composer',
+            '@fix:throws',
+            '@fix:xlf',
+            '@fix:php',
+        ];
         $this->writeRepositoryFixtures($scripts);
 
         self::assertSame(0, $this->check()[0]);
@@ -946,13 +1348,28 @@ final class ApplicationTest extends TestCase
     public function testSyncCustomFixersRunBeforeFinalPhpFormatter(): void
     {
         $this->writeCsFixerShim();
-        $this->writeRepositoryFixtures(['fix:alpha' => 'custom a', 'fix:zeta' => 'custom z'], false);
+        $this->writeRepositoryFixtures([
+            'fix:alpha' => 'custom a',
+            'fix:zeta'  => 'custom z',
+        ], false);
         chdir($this->root);
         $this->sync();
-        self::assertSame(['@fix:composer', '@fix:throws', '@fix:alpha', '@fix:zeta', '@fix:php'], $this->composerScripts()['fix:all']);
+        self::assertSame([
+            '@fix:composer',
+            '@fix:throws',
+            '@fix:alpha',
+            '@fix:zeta',
+            '@fix:php',
+        ], $this->composerScripts()['fix:all']);
         self::assertSame(0, $this->check()[0]);
         $scripts            = $this->composerScripts();
-        $scripts['fix:all'] = ['@fix:composer', '@fix:throws', '@fix:php', '@fix:alpha', '@fix:zeta'];
+        $scripts['fix:all'] = [
+            '@fix:composer',
+            '@fix:throws',
+            '@fix:php',
+            '@fix:alpha',
+            '@fix:zeta',
+        ];
         $this->writeRepositoryFixtures($scripts, false);
         self::assertSame(1, $this->check()[0]);
         self::assertSame($scripts['fix:all'], $this->composerScripts()['fix:all']);
@@ -966,7 +1383,11 @@ final class ApplicationTest extends TestCase
         chdir($this->root);
         $composer = file_get_contents($this->root . '/composer.json');
         ob_start();
-        $exit   = Application::execute(['qa', 'sync', '--dry-run']);
+        $exit = Application::execute([
+            'qa',
+            'sync',
+            '--dry-run',
+        ]);
         $output = (string) ob_get_clean();
         self::assertSame(0, $exit);
         self::assertStringContainsString('would sync pre-commit hook', $output);
@@ -1003,8 +1424,20 @@ final class ApplicationTest extends TestCase
 
         // The maintainer aligns the aggregates with the reported standard.
         $scripts             = $this->composerScripts();
-        $scripts['lint:all'] = ['@analyze:php', '@audit:composer', '@lint:composer', '@lint:php', '@lint:xlf', '@validate:composer'];
-        $scripts['fix:all']  = ['@fix:composer', '@fix:throws', '@fix:xlf', '@fix:php'];
+        $scripts['lint:all'] = [
+            '@analyze:php',
+            '@audit:composer',
+            '@lint:composer',
+            '@lint:php',
+            '@lint:xlf',
+            '@validate:composer',
+        ];
+        $scripts['fix:all'] = [
+            '@fix:composer',
+            '@fix:throws',
+            '@fix:xlf',
+            '@fix:php',
+        ];
         $this->writeRepositoryFixtures($scripts);
 
         self::assertSame(0, $this->check()[0]);
@@ -1016,14 +1449,22 @@ final class ApplicationTest extends TestCase
     public function testSyncInstallsHookAndSkillLinks(): void
     {
         chdir($this->root);
-        self::assertSame(0, Application::execute(['qa', 'sync']));
+        self::assertSame(0, Application::execute([
+            'qa',
+            'sync',
+        ]));
 
         $hook = $this->root . '/.git/hooks/pre-commit';
         self::assertFileExists($hook);
         self::assertFileEquals($hook, __DIR__ . '/../../Resources/GitHooks/pre-commit');
         self::assertNotSame(0, fileperms($hook) & 0111);
 
-        foreach (['psbits-qa', 'psbits-cgl', 'psbits-foundation', 'psbits-v14-compat'] as $skill) {
+        foreach ([
+            'psbits-qa',
+            'psbits-cgl',
+            'psbits-foundation',
+            'psbits-v14-compat',
+        ] as $skill) {
             $link = $this->root . '/.opencode/skills/' . $skill;
             self::assertTrue(is_link($link));
             self::assertSame('../../.Build/vendor/psbits/qa/Resources/Skill/' . $skill, readlink($link));
@@ -1037,9 +1478,15 @@ final class ApplicationTest extends TestCase
     public function testSyncInstallsMissingCallerWorkflow(): void
     {
         chdir($this->root);
-        self::assertSame(0, Application::execute(['qa', 'sync']));
+        self::assertSame(0, Application::execute([
+            'qa',
+            'sync',
+        ]));
         self::assertFileEquals($this->root . '/.github/workflows/ci.yml', __DIR__ . '/../../Resources/CI/ci.yml');
-        self::assertSame(0, Application::execute(['qa', 'check']));
+        self::assertSame(0, Application::execute([
+            'qa',
+            'check',
+        ]));
     }
 
     /**
@@ -1050,9 +1497,15 @@ final class ApplicationTest extends TestCase
         $this->writeRepositoryFixtures();
         chdir($this->root);
 
-        self::assertSame(0, Application::execute(['qa', 'sync']));
+        self::assertSame(0, Application::execute([
+            'qa',
+            'sync',
+        ]));
         $first      = (string) file_get_contents($this->root . '/composer.json');
-        $secondSync = Application::execute(['qa', 'sync']);
+        $secondSync = Application::execute([
+            'qa',
+            'sync',
+        ]);
 
         self::assertSame(0, $secondSync);
 
@@ -1103,7 +1556,10 @@ final class ApplicationTest extends TestCase
     public function testSyncKeepsDisabledAllowPluginsAndCheckFails(): void
     {
         $data = [
-            'config'  => ['allow-plugins' => ['dealerdirect/phpcodesniffer-composer-installer' => false, 'ergebnis/composer-normalize' => false]],
+            'config'  => ['allow-plugins' => [
+                'dealerdirect/phpcodesniffer-composer-installer' => false,
+                'ergebnis/composer-normalize'                    => false,
+            ]],
             'name'    => 'fixture-extension',
             'scripts' => self::MINIMAL_SCRIPTS,
         ];
@@ -1170,7 +1626,10 @@ final class ApplicationTest extends TestCase
         $data = json_decode($content, true, 512, JSON_THROW_ON_ERROR);
         self::assertSame('fixture-extension', $data['name']);
         self::assertSame('0.1.0', $data['version']);
-        self::assertSame(['type' => 'git', 'url' => 'git+https://github.com/psbits/fixture.git'], $data['repository']);
+        self::assertSame([
+            'type' => 'git',
+            'url'  => 'git+https://github.com/psbits/fixture.git',
+        ], $data['repository']);
         self::assertSame('node .Build/vendor/psbits/qa/Resources/Quality/lint-class-attributes.mjs', $this->npmScripts()['fix:classes']);
 
         $scripts = $this->composerScripts();
@@ -1190,7 +1649,10 @@ final class ApplicationTest extends TestCase
     {
         chdir($this->root);
         unlink($this->root . '/.Build/vendor/psbits/qa/Resources/Skill/psbits-cgl/SKILL.md');
-        self::assertSame(1, Application::execute(['qa', 'sync']));
+        self::assertSame(1, Application::execute([
+            'qa',
+            'sync',
+        ]));
         self::assertFileDoesNotExist($this->root . '/.git/hooks/pre-commit');
         self::assertDirectoryDoesNotExist($this->root . '/.github');
         self::assertDirectoryDoesNotExist($this->root . '/.opencode');
@@ -1227,7 +1689,17 @@ final class ApplicationTest extends TestCase
 
         $composer = file_get_contents($this->root . '/composer.json');
 
-        foreach ([['qa', 'sync'], ['qa', 'sync', '--dry-run']] as $arguments) {
+        foreach ([
+            [
+                'qa',
+                'sync',
+            ],
+            [
+                'qa',
+                'sync',
+                '--dry-run',
+            ],
+        ] as $arguments) {
             ob_start();
             $exit   = Application::execute($arguments);
             $output = (string) ob_get_clean();
@@ -1246,9 +1718,18 @@ final class ApplicationTest extends TestCase
         }
 
         self::assertFileDoesNotExist($this->root . '/.opencode/skills/psbits-cgl');
-        self::assertSame(0, Application::execute(['qa', 'sync', '--force', '--dry-run']));
+        self::assertSame(0, Application::execute([
+            'qa',
+            'sync',
+            '--force',
+            '--dry-run',
+        ]));
         self::assertSame($composer, file_get_contents($this->root . '/composer.json'));
-        self::assertSame(0, Application::execute(['qa', 'sync', '--force']));
+        self::assertSame(0, Application::execute([
+            'qa',
+            'sync',
+            '--force',
+        ]));
         self::assertSame('user content', file_get_contents($sentinel));
         self::assertSame(0, $this->check()[0]);
     }
@@ -1275,7 +1756,10 @@ final class ApplicationTest extends TestCase
     {
         mkdir($this->root . '/Tests/Unit', 0755, true);
         file_put_contents($this->root . '/Tests/Unit/ExampleTest.php', '<?php');
-        file_put_contents($this->root . '/composer.json', json_encode(['scripts' => ['test:all' => ['@test:unit'], 'test:unit' => 'custom unit']]));
+        file_put_contents($this->root . '/composer.json', json_encode(['scripts' => [
+            'test:all'  => ['@test:unit'],
+            'test:unit' => 'custom unit',
+        ]]));
         chdir($this->root);
         $output = $this->sync();
         self::assertSame('custom unit', $this->composerScripts()['test:unit']);
@@ -1292,14 +1776,24 @@ final class ApplicationTest extends TestCase
         chdir($this->root);
         $hook = $this->root . '/.git/hooks/pre-commit';
         file_put_contents($hook, "#!/usr/bin/env bash\nset -euo pipefail\n\ncomposer lint:all\n");
-        self::assertSame(0, Application::execute(['qa', 'sync']));
+        self::assertSame(0, Application::execute([
+            'qa',
+            'sync',
+        ]));
         chmod($hook, 0644);
         clearstatcache();
         self::assertSame(1, $this->check()[0]);
-        self::assertSame(0, Application::execute(['qa', 'sync', '--dry-run']));
+        self::assertSame(0, Application::execute([
+            'qa',
+            'sync',
+            '--dry-run',
+        ]));
         clearstatcache();
         self::assertFalse(is_executable($hook));
-        self::assertSame(0, Application::execute(['qa', 'sync']));
+        self::assertSame(0, Application::execute([
+            'qa',
+            'sync',
+        ]));
         clearstatcache();
         self::assertTrue(is_executable($hook));
         self::assertSame(0, $this->check()[0]);
@@ -1316,7 +1810,10 @@ final class ApplicationTest extends TestCase
         $metadata = $this->root . '/git-metadata';
         rename($this->root . '/.git', $metadata);
         file_put_contents($this->root . '/.git', 'gitdir: ' . $metadata . "\n");
-        self::assertSame(0, Application::execute(['qa', 'sync']));
+        self::assertSame(0, Application::execute([
+            'qa',
+            'sync',
+        ]));
         self::assertFileExists($metadata . '/hooks/pre-commit');
         self::assertSame(0, $this->check()[0]);
 
@@ -1328,14 +1825,28 @@ final class ApplicationTest extends TestCase
         file_put_contents($worktreeMetadata . '/gitdir', $this->root . "/.git\n");
         file_put_contents($this->root . '/.git', 'gitdir: ' . $worktreeMetadata . "\n");
         unlink($metadata . '/hooks/pre-commit');
-        self::assertSame(0, Application::execute(['qa', 'sync']));
+        self::assertSame(0, Application::execute([
+            'qa',
+            'sync',
+        ]));
         self::assertFileExists($metadata . '/hooks/pre-commit');
         self::assertDirectoryDoesNotExist($worktreeMetadata . '/hooks');
         self::assertSame(0, $this->check()[0]);
 
-        foreach (['custom-hooks', $this->root . '/absolute-hooks'] as $hooksPath) {
-            (new Process(['git', 'config', 'core.hooksPath', $hooksPath], $this->root))->mustRun();
-            self::assertSame(0, Application::execute(['qa', 'sync']));
+        foreach ([
+            'custom-hooks',
+            $this->root . '/absolute-hooks',
+        ] as $hooksPath) {
+            (new Process([
+                'git',
+                'config',
+                'core.hooksPath',
+                $hooksPath,
+            ], $this->root))->mustRun();
+            self::assertSame(0, Application::execute([
+                'qa',
+                'sync',
+            ]));
             $absolute = str_starts_with($hooksPath, '/') ? $hooksPath : $this->root . '/' . $hooksPath;
             self::assertFileExists($absolute . '/pre-commit');
             self::assertSame(0, $this->check()[0]);
@@ -1349,7 +1860,10 @@ final class ApplicationTest extends TestCase
     public function testSyncSkipsPrettierScriptsForRepositoriesWithoutPrettierFiles(): void
     {
         $this->writeRepositoryFixtures(self::MINIMAL_SCRIPTS, false, false);
-        $this->writeNpmScripts(['fix:htmlxml', 'lint:htmlxml'], self::LEGACY_PRETTIER_COMMANDS);
+        $this->writeNpmScripts([
+            'fix:htmlxml',
+            'lint:htmlxml',
+        ], self::LEGACY_PRETTIER_COMMANDS);
         chdir($this->root);
 
         $before = file_get_contents($this->root . '/package.json');
@@ -1372,7 +1886,10 @@ final class ApplicationTest extends TestCase
         $this->writeRepositoryFixtures(self::BASE_SCRIPTS, withXlf: false);
         chdir($this->root);
 
-        self::assertSame(0, Application::execute(['qa', 'sync']));
+        self::assertSame(0, Application::execute([
+            'qa',
+            'sync',
+        ]));
 
         $scripts = $this->composerScripts();
         self::assertArrayNotHasKey('lint:xlf', $scripts);
@@ -1406,9 +1923,15 @@ final class ApplicationTest extends TestCase
         $workflow = $this->root . '/.github/workflows/ci.yml';
         mkdir(dirname($workflow), 0755, true);
         file_put_contents($workflow, "# This file is managed by `qa sync`\nname: CI\n# stale\n");
-        self::assertSame(0, Application::execute(['qa', 'sync']));
+        self::assertSame(0, Application::execute([
+            'qa',
+            'sync',
+        ]));
         self::assertFileEquals($workflow, __DIR__ . '/../../Resources/CI/ci.yml');
-        self::assertSame(0, Application::execute(['qa', 'check']));
+        self::assertSame(0, Application::execute([
+            'qa',
+            'check',
+        ]));
     }
 
     /** @throws ExpectationFailedException */
@@ -1416,7 +1939,10 @@ final class ApplicationTest extends TestCase
     {
         chdir($this->root);
         rename($this->root . '/.git', $this->root . '/git-metadata');
-        self::assertSame(0, Application::execute(['qa', 'sync']));
+        self::assertSame(0, Application::execute([
+            'qa',
+            'sync',
+        ]));
         self::assertFileDoesNotExist($this->root . '/.git');
         self::assertSame(0, $this->check()[0]);
     }
@@ -1427,9 +1953,15 @@ final class ApplicationTest extends TestCase
     private function check(): array
     {
         ob_start();
-        $exit = Application::execute(['qa', 'check']);
+        $exit = Application::execute([
+            'qa',
+            'check',
+        ]);
 
-        return [$exit, (string) ob_get_clean()];
+        return [
+            $exit,
+            (string) ob_get_clean(),
+        ];
     }
 
     /**
@@ -1480,7 +2012,10 @@ final class ApplicationTest extends TestCase
     private function sync(): string
     {
         ob_start();
-        self::assertSame(0, Application::execute(['qa', 'sync']));
+        self::assertSame(0, Application::execute([
+            'qa',
+            'sync',
+        ]));
 
         return (string) ob_get_clean();
     }
@@ -1491,7 +2026,10 @@ final class ApplicationTest extends TestCase
     private function writeComposerJson(array $scripts): void
     {
         $data = [
-            'config'  => ['allow-plugins' => ['dealerdirect/phpcodesniffer-composer-installer' => true, 'ergebnis/composer-normalize' => true]],
+            'config'  => ['allow-plugins' => [
+                'dealerdirect/phpcodesniffer-composer-installer' => true,
+                'ergebnis/composer-normalize'                    => true,
+            ]],
             'name'    => 'fixture-extension',
             'scripts' => $scripts,
         ];
@@ -1535,7 +2073,10 @@ final class ApplicationTest extends TestCase
         array $commands = self::PRETTIER_RUNNER_COMMANDS,
     ): void {
         $commands = array_intersect_key($commands, array_flip($scripts));
-        $data     = ['name' => 'fixture-extension', 'scripts' => array_merge(array_fill_keys($scripts, 'echo ok'), $commands)];
+        $data     = [
+            'name'    => 'fixture-extension',
+            'scripts' => array_merge(array_fill_keys($scripts, 'echo ok'), $commands),
+        ];
         file_put_contents(
             $this->root . '/package.json',
             json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n",
@@ -1567,7 +2108,10 @@ final class ApplicationTest extends TestCase
         } else {
             file_put_contents(
                 $this->root . '/composer.json',
-                json_encode(['name' => 'fixture-extension', 'scripts' => $scripts], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n",
+                json_encode([
+                    'name'    => 'fixture-extension',
+                    'scripts' => $scripts,
+                ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n",
             );
         }
 

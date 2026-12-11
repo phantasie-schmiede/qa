@@ -269,7 +269,10 @@ final class EmptyCommentsFixer extends AbstractFixer
         for ($index = count($tokens) - 1; 0 <= $index; --$index) {
             $token = $tokens[$index];
 
-            if (!$token->isGivenKind([T_DOC_COMMENT, T_COMMENT])) {
+            if (!$token->isGivenKind([
+                T_DOC_COMMENT,
+                T_COMMENT,
+            ])) {
                 continue;
             }
 
@@ -283,8 +286,11 @@ final class EmptyCommentsFixer extends AbstractFixer
                 }
 
                 if ($normalized !== $content) {
-                    $tokens[$index] = new Token([$token->getId(), $normalized]);
-                    $content        = $normalized;
+                    $tokens[$index] = new Token([
+                        $token->getId(),
+                        $normalized,
+                    ]);
+                    $content = $normalized;
                 }
             }
 
@@ -332,7 +338,10 @@ final class EmptyCommentsFixer extends AbstractFixer
                 $lastBreak = strrpos($content, "\n");
 
                 // drop the indentation of the comment's own line
-                $tokens[$prevIndex] = new Token([T_WHITESPACE, substr($content, 0, $lastBreak + 1)]);
+                $tokens[$prevIndex] = new Token([
+                    T_WHITESPACE,
+                    substr($content, 0, $lastBreak + 1),
+                ]);
             }
 
             if ($nextIndex < $size && $tokens[$nextIndex]->isGivenKind(T_WHITESPACE)) {
@@ -345,7 +354,10 @@ final class EmptyCommentsFixer extends AbstractFixer
                     $tokens->clearAt($nextIndex);
                 } else {
                     // keep the indentation of the following line
-                    $tokens[$nextIndex] = new Token([T_WHITESPACE, $rest]);
+                    $tokens[$nextIndex] = new Token([
+                        T_WHITESPACE,
+                        $rest,
+                    ]);
                 }
             }
         } elseif ($nextIndex < $size && $tokens[$nextIndex]->isGivenKind(T_WHITESPACE) && !str_contains($tokens[$nextIndex]->getContent(), "\n")) {

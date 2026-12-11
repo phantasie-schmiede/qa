@@ -18,6 +18,7 @@ use PSBits\Qa\PhpCsFixer\Fixer\BlockCommentsFixer;
 use PSBits\Qa\PhpCsFixer\Fixer\ClassBlockSeparationFixer;
 use PSBits\Qa\PhpCsFixer\Fixer\EmptyCommentsFixer;
 use PSBits\Qa\PhpCsFixer\Fixer\FunctionImportsFixer;
+use PSBits\Qa\PhpCsFixer\Fixer\MultilineArraysFixer;
 use PSBits\Qa\PhpCsFixer\Fixer\PropertyNamesAlignmentFixer;
 use PSBits\Qa\PhpCsFixer\Fixer\TypedConstantFixer;
 
@@ -50,6 +51,7 @@ final class FixerNamesTest extends TestCase
             ClassBlockSeparationFixer::class   => 'PSBits/class_block_separation',
             EmptyCommentsFixer::class          => 'PSBits/empty_comments',
             FunctionImportsFixer::class        => 'PSBits/function_imports',
+            MultilineArraysFixer::class        => 'PSBits/multiline_arrays',
             PropertyNamesAlignmentFixer::class => 'PSBits/property_names_alignment',
             TypedConstantFixer::class          => 'PSBits/typed_constant',
         ];
@@ -73,6 +75,7 @@ final class FixerNamesTest extends TestCase
             new ClassBlockSeparationFixer(),
             new EmptyCommentsFixer(),
             new FunctionImportsFixer(),
+            new MultilineArraysFixer(),
             new PropertyNamesAlignmentFixer(),
             new TypedConstantFixer(),
         ];

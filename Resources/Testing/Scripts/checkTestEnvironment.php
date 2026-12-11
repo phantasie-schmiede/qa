@@ -30,9 +30,21 @@ if (version_compare(PHP_VERSION, '8.3.0', '<')) {
 }
 
 // PHPUnit and Composer requirements, plus extensions declared by the repository.
-$extensions = ['dom', 'json', 'libxml', 'mbstring', 'phar', 'tokenizer', 'xml', 'xmlwriter'];
+$extensions = [
+    'dom',
+    'json',
+    'libxml',
+    'mbstring',
+    'phar',
+    'tokenizer',
+    'xml',
+    'xmlwriter',
+];
 
-foreach (['require', 'require-dev'] as $section) {
+foreach ([
+    'require',
+    'require-dev',
+] as $section) {
     foreach (array_keys($composer[$section] ?? []) as $package) {
         if (str_starts_with($package, 'ext-')) {
             $extensions[] = substr($package, 4);
@@ -41,8 +53,14 @@ foreach (['require', 'require-dev'] as $section) {
 }
 
 if ($functional) {
-    $extensions = array_merge($extensions, ['fileinfo', 'intl', 'session', 'simplexml', 'sodium']);
-    $driver     = match ($database) {
+    $extensions = array_merge($extensions, [
+        'fileinfo',
+        'intl',
+        'session',
+        'simplexml',
+        'sodium',
+    ]);
+    $driver = match ($database) {
         'mysql'    => 'pdo_mysql',
         'postgres' => 'pdo_pgsql',
         default    => 'pdo_sqlite',
@@ -80,7 +98,12 @@ if ($functional && extension_loaded($driver)) {
             if ('postgres' === $database) {
                 $canCreate = $connection->query('SELECT rolcreatedb OR rolsuper FROM pg_roles WHERE rolname = current_user')->fetchColumn();
 
-                if (!in_array($canCreate, [true, 1, '1', 't'], true)) {
+                if (!in_array($canCreate, [
+                    true,
+                    1,
+                    '1',
+                    't',
+                ], true)) {
                     $errors[] = 'PostgreSQL user needs CREATEDB permission for functional test databases.';
                 }
             }

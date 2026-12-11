@@ -338,21 +338,36 @@ final class AlphabeticalArrayKeysFixer extends AbstractFixer
         $end   = $this->skipWhitespace($tokens, $end, $start, false);
 
         if ($start > $end) {
-            return ['evaluable' => false, 'value' => null];
+            return [
+                'evaluable' => false,
+                'value'     => null,
+            ];
         }
 
         $token = $tokens[$start];
 
         // unary sign on a numeric literal
-        if ($token->equalsAny(['-', '+'])) {
+        if ($token->equalsAny([
+            '-',
+            '+',
+        ])) {
             $number = $this->skipWhitespace($tokens, $start + 1, $end, true);
 
-            if ($number > $end || !$tokens[$number]->isGivenKind([T_LNUMBER, T_DNUMBER])) {
-                return ['evaluable' => false, 'value' => null];
+            if ($number > $end || !$tokens[$number]->isGivenKind([
+                T_LNUMBER,
+                T_DNUMBER,
+            ])) {
+                return [
+                    'evaluable' => false,
+                    'value'     => null,
+                ];
             }
 
             if ($number !== $end) {
-                return ['evaluable' => false, 'value' => null];
+                return [
+                    'evaluable' => false,
+                    'value'     => null,
+                ];
             }
 
             $evaluation = $this->evaluateLiteralValue($tokens, $number, $number);
@@ -364,51 +379,84 @@ final class AlphabeticalArrayKeysFixer extends AbstractFixer
             $sign  = '-' === $token->getContent() ? -1 : 1;
             $value = $evaluation['value'];
 
-            return ['evaluable' => true, 'value' => $sign * $value];
+            return [
+                'evaluable' => true,
+                'value'     => $sign * $value,
+            ];
         }
 
         if ($start === $end) {
             if ($token->isGivenKind(T_LNUMBER)) {
                 if (!$this->isDecimalInteger($token->getContent())) {
-                    return ['evaluable' => false, 'value' => null];
+                    return [
+                        'evaluable' => false,
+                        'value'     => null,
+                    ];
                 }
 
-                return ['evaluable' => true, 'value' => (int) $token->getContent()];
+                return [
+                    'evaluable' => true,
+                    'value'     => (int) $token->getContent(),
+                ];
             }
 
             if ($token->isGivenKind(T_DNUMBER)) {
                 if (str_contains($token->getContent(), '_') || 1 !== preg_match('/^[0-9.eE+\-]+$/', $token->getContent())) {
-                    return ['evaluable' => false, 'value' => null];
+                    return [
+                        'evaluable' => false,
+                        'value'     => null,
+                    ];
                 }
 
-                return ['evaluable' => true, 'value' => (float) $token->getContent()];
+                return [
+                    'evaluable' => true,
+                    'value'     => (float) $token->getContent(),
+                ];
             }
 
             if ($this->isStringLiteralToken($tokens, $start)) {
                 if (str_contains($token->getContent(), '\\')) {
-                    return ['evaluable' => false, 'value' => null];
+                    return [
+                        'evaluable' => false,
+                        'value'     => null,
+                    ];
                 }
 
-                return ['evaluable' => true, 'value' => substr($token->getContent(), 1, -1)];
+                return [
+                    'evaluable' => true,
+                    'value'     => substr($token->getContent(), 1, -1),
+                ];
             }
 
             if ($token->isGivenKind(T_STRING)) {
                 $literal = $token->getContent();
 
                 if ('true' === $literal) {
-                    return ['evaluable' => true, 'value' => true];
+                    return [
+                        'evaluable' => true,
+                        'value'     => true,
+                    ];
                 }
 
                 if ('false' === $literal) {
-                    return ['evaluable' => true, 'value' => false];
+                    return [
+                        'evaluable' => true,
+                        'value'     => false,
+                    ];
                 }
 
                 if ('null' === $literal) {
-                    return ['evaluable' => true, 'value' => null];
+                    return [
+                        'evaluable' => true,
+                        'value'     => null,
+                    ];
                 }
             }
 
-            return ['evaluable' => false, 'value' => null];
+            return [
+                'evaluable' => false,
+                'value'     => null,
+            ];
         }
 
         // grouping parenthesis around the whole value
@@ -416,7 +464,10 @@ final class AlphabeticalArrayKeysFixer extends AbstractFixer
             $close = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS_BRACE, $start);
 
             if ($close !== $end) {
-                return ['evaluable' => false, 'value' => null];
+                return [
+                    'evaluable' => false,
+                    'value'     => null,
+                ];
             }
 
             return $this->evaluateLiteralValue($tokens, $start + 1, $close - 1);
@@ -427,7 +478,10 @@ final class AlphabeticalArrayKeysFixer extends AbstractFixer
             $close = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_ARRAY_BRACKET, $start);
 
             if ($this->skipWhitespace($tokens, $close + 1, $end, true) <= $end) {
-                return ['evaluable' => false, 'value' => null];
+                return [
+                    'evaluable' => false,
+                    'value'     => null,
+                ];
             }
 
             $value = [];
@@ -436,16 +490,25 @@ final class AlphabeticalArrayKeysFixer extends AbstractFixer
                 $item = $this->describeItem($tokens, $range[0], $range[1], true);
 
                 if (null === $item) {
-                    return ['evaluable' => false, 'value' => null];
+                    return [
+                        'evaluable' => false,
+                        'value'     => null,
+                    ];
                 }
 
                 $value[$item['key']] = $item['value'];
             }
 
-            return ['evaluable' => true, 'value' => $value];
+            return [
+                'evaluable' => true,
+                'value'     => $value,
+            ];
         }
 
-        return ['evaluable' => false, 'value' => null];
+        return [
+            'evaluable' => false,
+            'value'     => null,
+        ];
     }
 
     /**
@@ -462,7 +525,10 @@ final class AlphabeticalArrayKeysFixer extends AbstractFixer
 
         foreach ($tokens as $index => $token) {
             if ($token->isGivenKind(CT::T_ARRAY_BRACKET_OPEN)) {
-                $arrays[] = [$index, $tokens->findBlockEnd(Tokens::BLOCK_TYPE_ARRAY_BRACKET, $index)];
+                $arrays[] = [
+                    $index,
+                    $tokens->findBlockEnd(Tokens::BLOCK_TYPE_ARRAY_BRACKET, $index),
+                ];
             }
         }
 
@@ -487,13 +553,20 @@ final class AlphabeticalArrayKeysFixer extends AbstractFixer
          * The tokens between the opening bracket and the first item (a
          * directive, or any other comment) are no part of an item.
          */
-        while ($start < $close && $tokens[$start]->isGivenKind([T_WHITESPACE, T_COMMENT, T_DOC_COMMENT])) {
+        while ($start < $close && $tokens[$start]->isGivenKind([
+            T_WHITESPACE,
+            T_COMMENT,
+            T_DOC_COMMENT,
+        ])) {
             ++$start;
         }
 
         foreach ($this->findTopLevelCommas($tokens, $start, $close - 1) as $comma) {
-            $ranges[] = [$start, $comma - 1];
-            $start    = $comma + 1;
+            $ranges[] = [
+                $start,
+                $comma - 1,
+            ];
+            $start = $comma + 1;
         }
 
         /*
@@ -503,7 +576,10 @@ final class AlphabeticalArrayKeysFixer extends AbstractFixer
         $lastMeaningful = $tokens->getPrevMeaningfulToken($close);
 
         if (null !== $lastMeaningful && !$tokens[$lastMeaningful]->equals(',') && $start <= $close - 1) {
-            $ranges[] = [$start, $close - 1];
+            $ranges[] = [
+                $start,
+                $close - 1,
+            ];
         }
 
         return $ranges;
@@ -629,7 +705,10 @@ final class AlphabeticalArrayKeysFixer extends AbstractFixer
 
         if ([] === $newTokens) {
             if (true === $multiLine) {
-                $newTokens = [new Token([T_WHITESPACE, "\n" . $this->getLineIndent($tokens, $sortedItems[0]['first'])])];
+                $newTokens = [new Token([
+                    T_WHITESPACE,
+                    "\n" . $this->getLineIndent($tokens, $sortedItems[0]['first']),
+                ])];
             } else {
                 $newTokens = $this->getSurroundingWhitespace($tokens, $open);
             }
@@ -645,14 +724,23 @@ final class AlphabeticalArrayKeysFixer extends AbstractFixer
 
                 if ($index === count($sortedItems) - 1) {
                     // the closing bracket stands on its own line at the array's indent
-                    $newTokens[] = new Token([T_WHITESPACE, "\n" . $this->getLineIndent($tokens, $open)]);
+                    $newTokens[] = new Token([
+                        T_WHITESPACE,
+                        "\n" . $this->getLineIndent($tokens, $open),
+                    ]);
                 } else {
                     $next        = $sortedItems[$index + 1];
-                    $newTokens[] = new Token([T_WHITESPACE, "\n" . $this->getLineIndent($tokens, $next['first'])]);
+                    $newTokens[] = new Token([
+                        T_WHITESPACE,
+                        "\n" . $this->getLineIndent($tokens, $next['first']),
+                    ]);
                 }
             } elseif ($index < count($sortedItems) - 1) {
                 $newTokens[] = new Token(',');
-                $newTokens[] = new Token([T_WHITESPACE, ' ']);
+                $newTokens[] = new Token([
+                    T_WHITESPACE,
+                    ' ',
+                ]);
             }
         }
 
@@ -684,8 +772,15 @@ final class AlphabeticalArrayKeysFixer extends AbstractFixer
         $mode  = self::DIRECTIVE_KEYS;
         $index = $open + 1;
 
-        while ($index < $close && $tokens[$index]->isGivenKind([T_WHITESPACE, T_COMMENT, T_DOC_COMMENT])) {
-            if ($tokens[$index]->isGivenKind([T_COMMENT, T_DOC_COMMENT])
+        while ($index < $close && $tokens[$index]->isGivenKind([
+            T_WHITESPACE,
+            T_COMMENT,
+            T_DOC_COMMENT,
+        ])) {
+            if ($tokens[$index]->isGivenKind([
+                T_COMMENT,
+                T_DOC_COMMENT,
+            ])
                 && Preg::match('/PSBits\/alphabetical_array_keys\s*=\s*(off|values)/', $tokens[$index]->getContent(), $matches)
             ) {
                 $mode = 'off' === $matches[1] ? self::DIRECTIVE_OFF : self::DIRECTIVE_VALUES;
@@ -694,7 +789,10 @@ final class AlphabeticalArrayKeysFixer extends AbstractFixer
             ++$index;
         }
 
-        return ['mode' => $mode, 'preItemLast' => $index - 1];
+        return [
+            'mode'        => $mode,
+            'preItemLast' => $index - 1,
+        ];
     }
 
     /**
@@ -818,7 +916,15 @@ final class AlphabeticalArrayKeysFixer extends AbstractFixer
 
         $keyword = $tokens[$inner]->getContent();
 
-        return in_array($keyword, ['array', 'bool', 'float', 'int', 'object', 'string', 'unset'], true)
+        return in_array($keyword, [
+            'array',
+            'bool',
+            'float',
+            'int',
+            'object',
+            'string',
+            'unset',
+        ], true)
             && $tokens->getPrevMeaningfulToken($close) === $inner;
     }
 
@@ -834,7 +940,10 @@ final class AlphabeticalArrayKeysFixer extends AbstractFixer
     ): bool {
         $i = $start;
 
-        while ($i <= $end && $tokens[$i]->isGivenKind([T_STRING, T_NS_SEPARATOR])) {
+        while ($i <= $end && $tokens[$i]->isGivenKind([
+            T_STRING,
+            T_NS_SEPARATOR,
+        ])) {
             ++$i;
         }
 
@@ -850,7 +959,10 @@ final class AlphabeticalArrayKeysFixer extends AbstractFixer
 
         $name = $this->skipWhitespace($tokens, $i + 1, $end, true);
 
-        if ($name > $end || !$tokens[$name]->isGivenKind([T_STRING, T_CLASS])) {
+        if ($name > $end || !$tokens[$name]->isGivenKind([
+            T_STRING,
+            T_CLASS,
+        ])) {
             return false;
         }
 
@@ -908,16 +1020,28 @@ final class AlphabeticalArrayKeysFixer extends AbstractFixer
         }
 
         // unary operator
-        if ($token->equalsAny(['-', '+', '!', '~'])) {
+        if ($token->equalsAny([
+            '-',
+            '+',
+            '!',
+            '~',
+        ])) {
             return $this->isSideEffectFreeValue($tokens, $start + 1, $end);
         }
 
         if ($start === $end) {
-            if ($token->isGivenKind([T_LNUMBER, T_DNUMBER]) || $this->isStringLiteralToken($tokens, $start)) {
+            if ($token->isGivenKind([
+                T_LNUMBER,
+                T_DNUMBER,
+            ]) || $this->isStringLiteralToken($tokens, $start)) {
                 return true;
             }
 
-            if ($token->isGivenKind(T_STRING) && in_array($token->getContent(), ['true', 'false', 'null'], true)) {
+            if ($token->isGivenKind(T_STRING) && in_array($token->getContent(), [
+                'true',
+                'false',
+                'null',
+            ], true)) {
                 return true;
             }
 
@@ -934,7 +1058,10 @@ final class AlphabeticalArrayKeysFixer extends AbstractFixer
         }
 
         // class constant or ::class fetch
-        if ($token->isGivenKind([T_NS_SEPARATOR, T_STRING])) {
+        if ($token->isGivenKind([
+            T_NS_SEPARATOR,
+            T_STRING,
+        ])) {
             return $this->isConstantFetch($tokens, $start, $end);
         }
 

@@ -234,12 +234,18 @@ final class PropertyNamesAlignmentFixer extends AbstractFixer
             $padding       = str_repeat(' ', $targetEqualsColumn - $targetColumn - strlen($tokens[$variableIndex]->getContent()));
 
             if ($variableIndex + 1 === $equalIndex) {
-                $tokens->insertAt($variableIndex + 1, new Token([T_WHITESPACE, $padding]));
+                $tokens->insertAt($variableIndex + 1, new Token([
+                    T_WHITESPACE,
+                    $padding,
+                ]));
 
                 continue;
             }
 
-            $tokens[$variableIndex + 1] = new Token([T_WHITESPACE, $padding]);
+            $tokens[$variableIndex + 1] = new Token([
+                T_WHITESPACE,
+                $padding,
+            ]);
         }
     }
 
@@ -359,7 +365,10 @@ final class PropertyNamesAlignmentFixer extends AbstractFixer
     private function fixParameters(
         Tokens $tokens,
     ): void {
-        foreach ($tokens->findGivenKind([T_FUNCTION, T_FN]) as $functionIndexes) {
+        foreach ($tokens->findGivenKind([
+            T_FUNCTION,
+            T_FN,
+        ]) as $functionIndexes) {
             foreach (array_keys($functionIndexes) as $functionIndex) {
                 $this->alignParameters($tokens, $functionIndex);
             }

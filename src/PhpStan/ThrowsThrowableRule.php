@@ -197,7 +197,10 @@ final class ThrowsThrowableRule implements MultipleNodeTypesRule
             }
 
             foreach ($tagValues as $tagValue) {
-                $errors = [...$errors, ...$this->reportTag($resolved, $tagValue, $this->subject($node, $scope))];
+                $errors = [
+                    ...$errors,
+                    ...$this->reportTag($resolved, $tagValue, $this->subject($node, $scope)),
+                ];
             }
         }
 

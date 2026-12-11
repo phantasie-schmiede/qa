@@ -62,12 +62,23 @@ final class RenderPhpunitXmlTest extends TestCase
         [$code, ] = $this->runRenderer();
         self::assertSame(0, $code);
 
-        foreach (['Unit', 'Functional'] as $name) {
+        foreach ([
+            'Unit',
+            'Functional',
+        ] as $name) {
             $reference = file_get_contents(__DIR__ . '/../Fixtures/' . $name . 'Tests.reference.xml');
             self::assertNotFalse($reference);
             $expected = str_replace(
-                ['../../.Build', '../../Classes', '../../Tests/' . $name],
-                [$this->root . '/.Build', $this->root . '/Classes', $this->root . '/Tests/' . $name],
+                [
+                    '../../.Build',
+                    '../../Classes',
+                    '../../Tests/' . $name,
+                ],
+                [
+                    $this->root . '/.Build',
+                    $this->root . '/Classes',
+                    $this->root . '/Tests/' . $name,
+                ],
                 $reference,
             );
             self::assertSame(
@@ -157,6 +168,9 @@ final class RenderPhpunitXmlTest extends TestCase
             $code,
         );
 
-        return [$code, implode("\n", $output)];
+        return [
+            $code,
+            implode("\n", $output),
+        ];
     }
 }
