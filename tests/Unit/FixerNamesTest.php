@@ -16,6 +16,8 @@ use PHPUnit\Framework\TestCase;
 use PSBits\Qa\PhpCsFixer\Fixer\AlphabeticalArrayKeysFixer;
 use PSBits\Qa\PhpCsFixer\Fixer\BlockCommentsFixer;
 use PSBits\Qa\PhpCsFixer\Fixer\ClassBlockSeparationFixer;
+use PSBits\Qa\PhpCsFixer\Fixer\ClassPhpdocCleanupFixer;
+use PSBits\Qa\PhpCsFixer\Fixer\DocblockOpeningFixer;
 use PSBits\Qa\PhpCsFixer\Fixer\EmptyCommentsFixer;
 use PSBits\Qa\PhpCsFixer\Fixer\FunctionImportsFixer;
 use PSBits\Qa\PhpCsFixer\Fixer\MultilineArraysFixer;
@@ -46,14 +48,16 @@ final class FixerNamesTest extends TestCase
     public function testFixerRuleNamesAreStableAcrossNamespaces(): void
     {
         $expected = [
-            AlphabeticalArrayKeysFixer::class  => 'PSBits/alphabetical_array_keys',
-            BlockCommentsFixer::class          => 'PSBits/block_comments',
-            ClassBlockSeparationFixer::class   => 'PSBits/class_block_separation',
-            EmptyCommentsFixer::class          => 'PSBits/empty_comments',
-            FunctionImportsFixer::class        => 'PSBits/function_imports',
-            MultilineArraysFixer::class        => 'PSBits/multiline_arrays',
-            PropertyNamesAlignmentFixer::class => 'PSBits/property_names_alignment',
-            TypedConstantFixer::class          => 'PSBits/typed_constant',
+            AlphabeticalArrayKeysFixer::class   => 'PSBits/alphabetical_array_keys',
+            BlockCommentsFixer::class           => 'PSBits/block_comments',
+            ClassBlockSeparationFixer::class    => 'PSBits/class_block_separation',
+            ClassPhpdocCleanupFixer::class      => 'PSBits/class_phpdoc_cleanup',
+            DocblockOpeningFixer::class         => 'PSBits/docblock_opening',
+            EmptyCommentsFixer::class           => 'PSBits/empty_comments',
+            FunctionImportsFixer::class         => 'PSBits/function_imports',
+            MultilineArraysFixer::class         => 'PSBits/multiline_arrays',
+            PropertyNamesAlignmentFixer::class  => 'PSBits/property_names_alignment',
+            TypedConstantFixer::class           => 'PSBits/typed_constant',
         ];
         $actual = [];
 
@@ -73,6 +77,8 @@ final class FixerNamesTest extends TestCase
             new AlphabeticalArrayKeysFixer(),
             new BlockCommentsFixer(),
             new ClassBlockSeparationFixer(),
+            new ClassPhpdocCleanupFixer(),
+            new DocblockOpeningFixer(),
             new EmptyCommentsFixer(),
             new FunctionImportsFixer(),
             new MultilineArraysFixer(),

@@ -211,12 +211,15 @@ is the `phpdoc_order` configuration in `src/Quality/CsFixerFactory.php`)
 keep their name-sorted order (see 3), and the multiple `@method`,
 `@property`, `@property-read`, `@property-write` and `@mixin` lines are
 sorted by their value. No blank star line stands directly after the
-opening `/**` or directly before the closing `*/`, and a description
-line never starts with `@` (the tooling would parse it as a tag).
+opening `/**` or directly before the closing `*/`, the opening `/**`
+line carries no content - a tag or description glued to it is lifted
+onto its own star line - and a description line never starts with `@`
+(the tooling would parse it as a tag).
 Tooling: `composer fix:throws` rewrites the docblocks to this layout;
 `phpdoc_order`, `phpdoc_order_by_value` and `phpdoc_separation`
-(php-cs-fixer) enforce it; `PSBits/empty_comments` drops stray blank
-star lines and the empty shells they leave behind.
+(php-cs-fixer) enforce it; `PSBits/docblock_opening` lifts content off
+the opening line; `PSBits/empty_comments` drops stray blank star lines
+and the empty shells they leave behind.
 
 ### 14. Comments are complete English sentences
 
