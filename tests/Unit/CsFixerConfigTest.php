@@ -123,9 +123,9 @@ final class CsFixerConfigTest extends TestCase
         self::assertArrayHasKey('concat_space', $rules);
         self::assertSame(
             [
+                'arguments',
                 'array_destructuring',
                 'arrays',
-                'arguments',
                 'parameters',
             ],
             $rules['trailing_comma_in_multiline']['elements'],
