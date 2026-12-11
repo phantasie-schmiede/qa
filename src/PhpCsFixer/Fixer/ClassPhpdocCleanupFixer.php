@@ -90,8 +90,10 @@ final class ClassPhpdocCleanupFixer extends AbstractFixer
      *
      * @throws ValueError
      */
-    private static function cleanDocblock(string $content, string $className): ?string
-    {
+    private static function cleanDocblock(
+        string $content,
+        string $className,
+    ): ?string {
         $logical          = self::logicalLines($content);
         [$summary, $tags] = self::splitSummaryAndTags($logical);
 
@@ -143,8 +145,10 @@ final class ClassPhpdocCleanupFixer extends AbstractFixer
      * @return list<string>
      * @throws ValueError
      */
-    private static function dropNameParagraph(array $summary, string $className): array
-    {
+    private static function dropNameParagraph(
+        array  $summary,
+        string $className,
+    ): array {
         $first     = null;
         $last      = null;
         $paragraph = [];
@@ -225,8 +229,10 @@ final class ClassPhpdocCleanupFixer extends AbstractFixer
      * modifiers (final, abstract, visibility, readonly) and attributes
      * apart - or null.
      */
-    private static function findDocblock(Tokens $tokens, int $index): ?int
-    {
+    private static function findDocblock(
+        Tokens $tokens,
+        int    $index,
+    ): ?int {
         for ($i = $index - 1; 0 <= $i; --$i) {
             $token = $tokens[$i];
 
@@ -284,8 +290,10 @@ final class ClassPhpdocCleanupFixer extends AbstractFixer
      *
      * @throws ValueError
      */
-    private static function removeDocblock(Tokens $tokens, int $index): void
-    {
+    private static function removeDocblock(
+        Tokens $tokens,
+        int    $index,
+    ): void {
         $size      = count($tokens);
         $prevIndex = $index - 1;
         $nextIndex = $index + 1;
@@ -449,13 +457,13 @@ final class ClassPhpdocCleanupFixer extends AbstractFixer
      *
      * @throws ValueError
      */
-    protected function applyFix(SplFileInfo $file, Tokens $tokens): void
-    {
+    protected function applyFix(
+        SplFileInfo $file,
+        Tokens      $tokens,
+    ): void {
         $analyzer = new TokensAnalyzer($tokens);
 
-        for ($index = 0; $index < count($tokens); ++$index) {
-            $token = $tokens[$index];
-
+        foreach ($tokens as $index => $token) {
             if (!$token->isGivenKind([T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM])) {
                 continue;
             }

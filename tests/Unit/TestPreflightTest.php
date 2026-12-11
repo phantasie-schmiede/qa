@@ -409,8 +409,10 @@ SH);
      * @throws Exception
      * @throws ValueError
      */
-    private function process(array $command, array $environment = []): array
-    {
+    private function process(
+        array $command,
+        array $environment = [],
+    ): array {
         $process = proc_open($command, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, $this->root, array_merge([
             'PATH'                => $this->root . '/bin',
             'PSBITS_QA_EXTENSION' => 'fixture',
@@ -432,15 +434,21 @@ SH);
      * @throws Exception
      * @throws ValueError
      */
-    private function runScript(string $script, array $arguments = [], bool $php = false, array $environment = []): array
-    {
+    private function runScript(
+        string $script,
+        array  $arguments = [],
+        bool   $php = false,
+        array  $environment = [],
+    ): array {
         $path = dirname(__DIR__, 2) . '/Resources/Testing/Scripts/' . $script;
 
         return $this->process([$php ? PHP_BINARY : '/bin/sh', $path, ...$arguments], $environment);
     }
 
-    private function tool(string $name, string $body): void
-    {
+    private function tool(
+        string $name,
+        string $body,
+    ): void {
         $path = $this->root . '/bin/' . $name;
         file_put_contents($path, "#!/bin/sh\n" . $body . "\n");
         chmod($path, 0755);

@@ -262,8 +262,10 @@ final class EmptyCommentsFixer extends AbstractFixer
      *
      * @throws ValueError
      */
-    protected function applyFix(SplFileInfo $file, Tokens $tokens): void
-    {
+    protected function applyFix(
+        SplFileInfo $file,
+        Tokens      $tokens,
+    ): void {
         for ($index = count($tokens) - 1; 0 <= $index; --$index) {
             $token = $tokens[$index];
 
@@ -306,8 +308,10 @@ final class EmptyCommentsFixer extends AbstractFixer
      *
      * @throws ValueError
      */
-    private function removeComment(Tokens $tokens, int $index): void
-    {
+    private function removeComment(
+        Tokens $tokens,
+        int    $index,
+    ): void {
         $size      = count($tokens);
         $prevIndex = $index - 1;
         $nextIndex = $index + 1;

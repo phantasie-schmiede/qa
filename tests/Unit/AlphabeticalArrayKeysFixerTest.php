@@ -540,8 +540,10 @@ final class AlphabeticalArrayKeysFixerTest extends TestCase
             php, $this->fix(new AlphabeticalArrayKeysFixer(), $code));
     }
 
-    private function fix(AlphabeticalArrayKeysFixer $fixer, string $code): string
-    {
+    private function fix(
+        AlphabeticalArrayKeysFixer $fixer,
+        string                     $code,
+    ): string {
         $tokens = Tokens::fromCode($code);
         $fixer->fix(new SplFileInfo(__FILE__), $tokens);
 

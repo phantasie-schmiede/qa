@@ -62,7 +62,7 @@ trait LanguageStackSeeder
 
         GeneralUtility::setSingletonInstance(
             LanguageServiceFactory::class,
-            new FakeLanguageServiceFactory($languageService)
+            new FakeLanguageServiceFactory($languageService),
         );
 
         /*

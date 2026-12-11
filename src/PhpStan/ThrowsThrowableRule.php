@@ -130,8 +130,12 @@ final class ThrowsThrowableRule implements MultipleNodeTypesRule
      *
      * @param list<string> $missing the class names the installed core does not provide
      */
-    public static function reportForTag(?int $installedMajor, ?int $markerMajor, bool $throwable, array $missing): ?string
-    {
+    public static function reportForTag(
+        ?int  $installedMajor,
+        ?int  $markerMajor,
+        bool  $throwable,
+        array $missing,
+    ): ?string {
         if ($throwable) {
             return null;
         }
@@ -167,8 +171,10 @@ final class ThrowsThrowableRule implements MultipleNodeTypesRule
     /**
      * @return list<IdentifierRuleError>
      */
-    public function processNode(Node $node, Scope $scope): array
-    {
+    public function processNode(
+        Node  $node,
+        Scope $scope,
+    ): array {
         /*
          * The registry only dispatches the node types listed in
          * getNodeTypes(), so the union is the actual input type here.
@@ -257,8 +263,11 @@ final class ThrowsThrowableRule implements MultipleNodeTypesRule
     /**
      * @return list<IdentifierRuleError>
      */
-    private function reportTag(ResolvedPhpDocBlock $resolved, ThrowsTagValueNode $tagValue, string $subject): array
-    {
+    private function reportTag(
+        ResolvedPhpDocBlock $resolved,
+        ThrowsTagValueNode  $tagValue,
+        string              $subject,
+    ): array {
         $type = $this->typeNodeResolver->resolve($tagValue->type, $resolved->getNullableNameScope());
 
         if ($this->isThrowableType($type)) {
@@ -292,13 +301,15 @@ final class ThrowsThrowableRule implements MultipleNodeTypesRule
                     $subject,
                     $type->describe(VerbosityLevel::typeOnly()),
                     $reason,
-                )
+                ),
             )->identifier(self::IDENTIFIER)->build(),
         ];
     }
 
-    private function resolvedPhpDoc(MethodReturnStatementsNode|FunctionReturnStatementsNode $node, Scope $scope): ResolvedPhpDocBlock
-    {
+    private function resolvedPhpDoc(
+        MethodReturnStatementsNode|FunctionReturnStatementsNode $node,
+        Scope                                                   $scope,
+    ): ResolvedPhpDocBlock {
         if ($node instanceof MethodReturnStatementsNode) {
             $method = $node->getMethodReflection();
 
@@ -322,8 +333,10 @@ final class ThrowsThrowableRule implements MultipleNodeTypesRule
         );
     }
 
-    private function subject(MethodReturnStatementsNode|FunctionReturnStatementsNode $node, Scope $scope): string
-    {
+    private function subject(
+        MethodReturnStatementsNode|FunctionReturnStatementsNode $node,
+        Scope                                                   $scope,
+    ): string {
         if ($node instanceof MethodReturnStatementsNode) {
             $method = $node->getMethodReflection();
 

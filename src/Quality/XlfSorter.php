@@ -99,8 +99,10 @@ final class XlfSorter
     /**
      * @return list<string> the lines without the trailing empty element
      */
-    private static function readLines(string $file, bool &$readable): array
-    {
+    private static function readLines(
+        string $file,
+        bool &$readable,
+    ): array {
         $content = is_file($file) ? file_get_contents($file) : false;
 
         if (false === $content) {
@@ -239,8 +241,11 @@ final class XlfSorter
      *
      * @param list<string> $lines
      */
-    private function openingId(array $lines, int $start, int $end): ?string
-    {
+    private function openingId(
+        array $lines,
+        int   $start,
+        int   $end,
+    ): ?string {
         $tag = implode(' ', array_slice($lines, $start, $end - $start + 1));
 
         if (1 === preg_match('/\bid="([^"]+)"/', $tag, $match)) {
@@ -257,8 +262,11 @@ final class XlfSorter
      *
      * @param list<string> $lines
      */
-    private function openTagEnd(array $lines, int $start, int $limit): int
-    {
+    private function openTagEnd(
+        array $lines,
+        int   $start,
+        int   $limit,
+    ): int {
         for ($i = $start; $i < $limit; ++$i) {
             if (str_ends_with(trim($lines[$i]), '>')) {
                 return $i;
@@ -287,8 +295,13 @@ final class XlfSorter
      *                                    message; unused for a body
      * @return array{items: list<XlfItem>, close: int, problems: list<string>}
      */
-    private function parseItems(array $lines, int $start, int $limit, int $containerOpen, bool $group): array
-    {
+    private function parseItems(
+        array $lines,
+        int   $start,
+        int   $limit,
+        int   $containerOpen,
+        bool  $group,
+    ): array {
         $items    = [];
         $problems = [];
         $close    = $limit;
@@ -425,8 +438,12 @@ final class XlfSorter
      * @param list<XlfItem> $items
      * @return list<string>
      */
-    private function renderInterior(array $lines, int $start, int $end, array $items): array
-    {
+    private function renderInterior(
+        array $lines,
+        int   $start,
+        int   $end,
+        array $items,
+    ): array {
         if ([] === $items) {
             return array_slice($lines, $start, $end - $start);
         }
@@ -457,8 +474,11 @@ final class XlfSorter
      * @param list<string> $lines
      * @return list<string>
      */
-    private function renderItem(array $lines, XlfItem $item, int $nextStart): array
-    {
+    private function renderItem(
+        array   $lines,
+        XlfItem $item,
+        int     $nextStart,
+    ): array {
         $rendered = array_slice($lines, $item->start, $item->open - $item->start + 1);
 
         if ($item->open < $item->end) {
@@ -486,8 +506,10 @@ final class XlfSorter
      * @param list<string> $problems
      * @return list<string>
      */
-    private function sortLines(array $lines, array &$problems): array
-    {
+    private function sortLines(
+        array $lines,
+        array &$problems,
+    ): array {
         $edits = [];
 
         foreach ($this->bodies($lines) as $body) {

@@ -114,8 +114,10 @@ final class AlphabeticalArrayKeysFixer extends AbstractFixer
      * @param _Item $a
      * @param _Item $b
      */
-    private static function compareItemsByValue(array $a, array $b): int
-    {
+    private static function compareItemsByValue(
+        array $a,
+        array $b,
+    ): int {
         $valueA = $a['value'];
         $valueB = $b['value'];
 
@@ -177,13 +179,13 @@ final class AlphabeticalArrayKeysFixer extends AbstractFixer
             'Sorts the keys of literal arrays (all string literal keys, side-effect-free values) alphabetically; a directive comment in an array may exclude it from the fix or switch the sort to the values.',
             [
                 new CodeSample(
-                    "<?php\n\$a = [\n    'b' => 2,\n    'a' => 1,\n];\n"
+                    "<?php\n\$a = [\n    'b' => 2,\n    'a' => 1,\n];\n",
                 ),
                 new CodeSample(
-                    "<?php\n\$a = [\n    // PSBits/alphabetical_array_keys=off\n    'b' => 2,\n    'a' => 1,\n];\n"
+                    "<?php\n\$a = [\n    // PSBits/alphabetical_array_keys=off\n    'b' => 2,\n    'a' => 1,\n];\n",
                 ),
                 new CodeSample(
-                    "<?php\n\$a = [\n    // PSBits/alphabetical_array_keys=values\n    'b' => 2,\n    'a' => 1,\n];\n"
+                    "<?php\n\$a = [\n    // PSBits/alphabetical_array_keys=values\n    'b' => 2,\n    'a' => 1,\n];\n",
                 ),
             ],
         );
@@ -227,8 +229,10 @@ final class AlphabeticalArrayKeysFixer extends AbstractFixer
      * @throws PregException
      * @throws ValueError
      */
-    protected function applyFix(SplFileInfo $file, Tokens $tokens): void
-    {
+    protected function applyFix(
+        SplFileInfo $file,
+        Tokens      $tokens,
+    ): void {
         $iterations = 0;
 
         do {
@@ -259,8 +263,12 @@ final class AlphabeticalArrayKeysFixer extends AbstractFixer
      * @return null|_Item
      * @throws PregException
      */
-    private function describeItem(Tokens $tokens, int $start, int $end, bool $values = false): ?array
-    {
+    private function describeItem(
+        Tokens $tokens,
+        int    $start,
+        int    $end,
+        bool   $values = false,
+    ): ?array {
         $first = $this->skipWhitespace($tokens, $start, $end, true);
         $last  = $this->skipWhitespace($tokens, $end, $start, false);
 
@@ -321,8 +329,11 @@ final class AlphabeticalArrayKeysFixer extends AbstractFixer
      * @return array{evaluable: bool, value: mixed}
      * @throws PregException
      */
-    private function evaluateLiteralValue(Tokens $tokens, int $start, int $end): array
-    {
+    private function evaluateLiteralValue(
+        Tokens $tokens,
+        int    $start,
+        int    $end,
+    ): array {
         $start = $this->skipWhitespace($tokens, $start, $end, true);
         $end   = $this->skipWhitespace($tokens, $end, $start, false);
 
@@ -464,8 +475,11 @@ final class AlphabeticalArrayKeysFixer extends AbstractFixer
      *
      * @return list<array{0: int, 1: int}>
      */
-    private function findItemRanges(Tokens $tokens, int $open, int $close): array
-    {
+    private function findItemRanges(
+        Tokens $tokens,
+        int    $open,
+        int    $close,
+    ): array {
         $ranges = [];
         $start  = $open + 1;
 
@@ -503,8 +517,11 @@ final class AlphabeticalArrayKeysFixer extends AbstractFixer
      *
      * @return list<int>
      */
-    private function findTopLevelCommas(Tokens $tokens, int $start, int $end): array
-    {
+    private function findTopLevelCommas(
+        Tokens $tokens,
+        int    $start,
+        int    $end,
+    ): array {
         $commas = [];
 
         for ($i = $start; $i <= $end; ++$i) {
@@ -554,8 +571,11 @@ final class AlphabeticalArrayKeysFixer extends AbstractFixer
      * @throws PregException
      * @throws ValueError
      */
-    private function fixArray(Tokens $tokens, int $open, int $close): bool
-    {
+    private function fixArray(
+        Tokens $tokens,
+        int    $open,
+        int    $close,
+    ): bool {
         $directive = $this->getDirective($tokens, $open, $close);
 
         if (self::DIRECTIVE_OFF === $directive['mode']) {
@@ -656,8 +676,11 @@ final class AlphabeticalArrayKeysFixer extends AbstractFixer
      * @return array{mode: string, preItemLast: int}
      * @throws PregException
      */
-    private function getDirective(Tokens $tokens, int $open, int $close): array
-    {
+    private function getDirective(
+        Tokens $tokens,
+        int    $open,
+        int    $close,
+    ): array {
         $mode  = self::DIRECTIVE_KEYS;
         $index = $open + 1;
 
@@ -682,8 +705,12 @@ final class AlphabeticalArrayKeysFixer extends AbstractFixer
      * @return null|list<_Item>
      * @throws PregException
      */
-    private function getItems(Tokens $tokens, int $open, int $close, bool $values = false): ?array
-    {
+    private function getItems(
+        Tokens $tokens,
+        int    $open,
+        int    $close,
+        bool   $values = false,
+    ): ?array {
         $items = [];
 
         foreach ($this->findItemRanges($tokens, $open, $close) as $range) {
@@ -723,8 +750,10 @@ final class AlphabeticalArrayKeysFixer extends AbstractFixer
      *
      * @throws ValueError
      */
-    private function getLineIndent(Tokens $tokens, int $index): string
-    {
+    private function getLineIndent(
+        Tokens $tokens,
+        int    $index,
+    ): string {
         $i      = $index;
         $buffer = '';
 
@@ -753,8 +782,11 @@ final class AlphabeticalArrayKeysFixer extends AbstractFixer
      *
      * @return list<Token>
      */
-    private function getSurroundingWhitespace(Tokens $tokens, int $bracket, bool $before = false): array
-    {
+    private function getSurroundingWhitespace(
+        Tokens $tokens,
+        int    $bracket,
+        bool   $before = false,
+    ): array {
         $index = $before ? $bracket - 1 : $bracket + 1;
         $token = $tokens[$index];
 
@@ -769,8 +801,11 @@ final class AlphabeticalArrayKeysFixer extends AbstractFixer
      * Whether the (...) range is a cast, i.e. the tokens between the
      * brackets are exactly one of the cast keywords and nothing else.
      */
-    private function isCastKeyword(Tokens $tokens, int $open, int $close): bool
-    {
+    private function isCastKeyword(
+        Tokens $tokens,
+        int    $open,
+        int    $close,
+    ): bool {
         $inner = $tokens->getNextMeaningfulToken($open);
 
         if (null === $inner || $inner >= $close) {
@@ -792,8 +827,11 @@ final class AlphabeticalArrayKeysFixer extends AbstractFixer
      * a name (possibly namespace-qualified) followed by :: and exactly
      * one more name - pure reads, no call.
      */
-    private function isConstantFetch(Tokens $tokens, int $start, int $end): bool
-    {
+    private function isConstantFetch(
+        Tokens $tokens,
+        int    $start,
+        int    $end,
+    ): bool {
         $i = $start;
 
         while ($i <= $end && $tokens[$i]->isGivenKind([T_STRING, T_NS_SEPARATOR])) {
@@ -843,8 +881,11 @@ final class AlphabeticalArrayKeysFixer extends AbstractFixer
      *
      * @throws PregException
      */
-    private function isSideEffectFreeValue(Tokens $tokens, int $start, int $end): bool
-    {
+    private function isSideEffectFreeValue(
+        Tokens $tokens,
+        int    $start,
+        int    $end,
+    ): bool {
         $start = $this->skipWhitespace($tokens, $start, $end, true);
         $end   = $this->skipWhitespace($tokens, $end, $start, false);
 
@@ -922,8 +963,10 @@ final class AlphabeticalArrayKeysFixer extends AbstractFixer
      * The token kind of string literals differs between PHP versions, so
      * the content is the reliable marker.
      */
-    private function isStringLiteralToken(Tokens $tokens, int $index): bool
-    {
+    private function isStringLiteralToken(
+        Tokens $tokens,
+        int    $index,
+    ): bool {
         $content = $tokens[$index]->getContent();
 
         return 1 < strlen($content) && preg_match('/^([\'"]).*\\1$/s', $content);
@@ -934,8 +977,11 @@ final class AlphabeticalArrayKeysFixer extends AbstractFixer
      * usable key: key mode accepts string literals only, value mode
      * string and integer literals.
      */
-    private function literalKey(Tokens $tokens, int $index, bool $values): string|int|null
-    {
+    private function literalKey(
+        Tokens $tokens,
+        int    $index,
+        bool   $values,
+    ): string|int|null {
         $token = $tokens[$index];
 
         if ($this->isStringLiteralToken($tokens, $index)) {
@@ -960,8 +1006,12 @@ final class AlphabeticalArrayKeysFixer extends AbstractFixer
      * token, but never past $limit. Whitespace is a token kind
      * (T_WHITESPACE), so skipping blanks is an explicit token walk.
      */
-    private function skipWhitespace(Tokens $tokens, int $index, int $limit, bool $forward): int
-    {
+    private function skipWhitespace(
+        Tokens $tokens,
+        int    $index,
+        int    $limit,
+        bool   $forward,
+    ): int {
         if (true === $forward) {
             while ($index <= $limit && $tokens[$index]->isGivenKind(T_WHITESPACE)) {
                 ++$index;

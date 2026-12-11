@@ -157,8 +157,11 @@ final class FunctionImportsFixer extends AbstractFixer implements WhitespacesAwa
      * open braces; only a T_FUNCTION at class depth 0 counts, so methods
      * and anonymous functions never shadow the global function.
      */
-    private static function declaresLocalFunction(Tokens $tokens, NamespaceAnalysis $namespace, string $name): bool
-    {
+    private static function declaresLocalFunction(
+        Tokens            $tokens,
+        NamespaceAnalysis $namespace,
+        string            $name,
+    ): bool {
         $classyDepth = 0;
         $braces      = [];
 
@@ -193,8 +196,10 @@ final class FunctionImportsFixer extends AbstractFixer implements WhitespacesAwa
      * interface, trait or enum (including anonymous classes) as opposed
      * to a function body or a control structure.
      */
-    private static function isClassyOpener(Tokens $tokens, int $braceIndex): bool
-    {
+    private static function isClassyOpener(
+        Tokens $tokens,
+        int    $braceIndex,
+    ): bool {
         $index = $tokens->getPrevMeaningfulToken($braceIndex);
 
         /*
@@ -288,8 +293,10 @@ final class FunctionImportsFixer extends AbstractFixer implements WhitespacesAwa
      * unqualified calls of PERFORMANCE_FUNCTIONS keep their short name,
      * they only get the import.
      */
-    protected function applyFix(SplFileInfo $file, Tokens $tokens): void
-    {
+    protected function applyFix(
+        SplFileInfo $file,
+        Tokens      $tokens,
+    ): void {
         $useAnalyzer = new NamespaceUsesAnalyzer();
 
         foreach ($tokens->getNamespaceDeclarations() as $namespace) {
@@ -357,8 +364,10 @@ final class FunctionImportsFixer extends AbstractFixer implements WhitespacesAwa
      *
      * @return array<int, string> token index of the backslash => function name
      */
-    private function findFunctionCalls(Tokens $tokens, NamespaceAnalysis $namespace): array
-    {
+    private function findFunctionCalls(
+        Tokens            $tokens,
+        NamespaceAnalysis $namespace,
+    ): array {
         $calls = [];
 
         for ($index = $namespace->getScopeStartIndex(); $index <= $namespace->getScopeEndIndex(); ++$index) {
@@ -406,8 +415,10 @@ final class FunctionImportsFixer extends AbstractFixer implements WhitespacesAwa
      *
      * @return array<int, string> token index of the name => function name
      */
-    private function findUnqualifiedCalls(Tokens $tokens, NamespaceAnalysis $namespace): array
-    {
+    private function findUnqualifiedCalls(
+        Tokens            $tokens,
+        NamespaceAnalysis $namespace,
+    ): array {
         $calls = [];
 
         for ($index = $namespace->getScopeStartIndex(); $index <= $namespace->getScopeEndIndex(); ++$index) {
@@ -447,8 +458,10 @@ final class FunctionImportsFixer extends AbstractFixer implements WhitespacesAwa
     /**
      * @param list<NamespaceUseAnalysis> $uses
      */
-    private function isAlreadyImported(array $uses, string $name): bool
-    {
+    private function isAlreadyImported(
+        array  $uses,
+        string $name,
+    ): bool {
         foreach ($uses as $use) {
             if ($use->isFunction() && $name === $use->getShortName()) {
                 return true;

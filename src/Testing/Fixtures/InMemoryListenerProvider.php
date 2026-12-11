@@ -26,8 +26,10 @@ class InMemoryListenerProvider implements ListenerProviderInterface
     /** @var array<class-string, list<callable>> */
     private array $listeners = [];
 
-    public function addListener(string $event, callable $listener): void
-    {
+    public function addListener(
+        string   $event,
+        callable $listener,
+    ): void {
         $this->listeners[$event][] = $listener;
     }
 
@@ -39,7 +41,7 @@ class InMemoryListenerProvider implements ListenerProviderInterface
         $eventClasses = array_merge(
             [get_class($event)],
             array_values(class_parents($event)),
-            array_values(class_implements($event))
+            array_values(class_implements($event)),
         );
 
         foreach ($eventClasses as $eventClass) {

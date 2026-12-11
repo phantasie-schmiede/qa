@@ -115,8 +115,10 @@ final class ThrowsDocblockApplier
         ];
     }
 
-    private static function charAt(string $line, int $position): ?string
-    {
+    private static function charAt(
+        string $line,
+        int    $position,
+    ): ?string {
         return $position < strlen($line) ? $line[$position] : null;
     }
 
@@ -142,8 +144,11 @@ final class ThrowsDocblockApplier
      *                                                      comment still open,
      *                                                      open quote or null]
      */
-    private static function maskInline(string $line, bool $inBlockComment, ?string $inString): array
-    {
+    private static function maskInline(
+        string  $line,
+        bool    $inBlockComment,
+        ?string $inString,
+    ): array {
         $out       = '';
         $blockOpen = $inBlockComment;
         $string    = $inString;
@@ -277,8 +282,11 @@ final class ThrowsDocblockApplier
      * @throws RuntimeException
      * @throws ValueError
      */
-    public function apply(string $filePath, array $entries, bool $exact = false): array
-    {
+    public function apply(
+        string $filePath,
+        array  $entries,
+        bool   $exact = false,
+    ): array {
         $content = file_get_contents($filePath);
 
         if (false === $content) {
@@ -425,8 +433,10 @@ final class ThrowsDocblockApplier
      *                                   assigned, keyed by their lowercase
      *                                   form
      */
-    private function buildAlias(string $fqcn, array $taken): string
-    {
+    private function buildAlias(
+        string $fqcn,
+        array  $taken,
+    ): string {
         $generic = [
             'Abstract',
             'Attribute',
@@ -497,8 +507,13 @@ final class ThrowsDocblockApplier
      * @return null|array{0: int, 1: int, 2: list<string>} [startIdx, endIdx, replacementLines]
      * @throws ValueError
      */
-    private function editForCandidate(array $lines, array $candidate, array $names, array $markers, array $imports): ?array
-    {
+    private function editForCandidate(
+        array $lines,
+        array $candidate,
+        array $names,
+        array $markers,
+        array $imports,
+    ): ?array {
         [$signatureIndex, $indent]          = $candidate;
         $scan                               = $this->scanAbove($lines, $signatureIndex);
         [$docStart, $docEnd, $attributeTop] = $scan;
@@ -531,8 +546,10 @@ final class ThrowsDocblockApplier
      * @param array{0: int, 1: string} $candidate [signatureIndex (0-based), indent]
      * @return list<array{display: string, marker: ?string}>
      */
-    private function existingThrowEntries(array $lines, array $candidate): array
-    {
+    private function existingThrowEntries(
+        array $lines,
+        array $candidate,
+    ): array {
         $scan = $this->scanAbove($lines, $candidate[0]);
 
         if (null === $scan[0] || null === $scan[1]) {
@@ -572,8 +589,10 @@ final class ThrowsDocblockApplier
      * @param array{line: int, class: ?string, name: string} $target
      * @return null|array{0: int, 1: string} [signatureIndex (0-based), indent]
      */
-    private function findCandidate(array $lines, array $target): ?array
-    {
+    private function findCandidate(
+        array $lines,
+        array $target,
+    ): ?array {
         $candidate = $this->scanCandidates($lines, $target, true);
 
         if (null !== $candidate) {
@@ -597,8 +616,10 @@ final class ThrowsDocblockApplier
      * @param list<string> $importLines
      * @return list<string>
      */
-    private function insertImportLines(array $lines, array $importLines): array
-    {
+    private function insertImportLines(
+        array $lines,
+        array $importLines,
+    ): array {
         $lastUse        = null;
         $namespaceIndex = null;
 
@@ -718,8 +739,10 @@ final class ThrowsDocblockApplier
      *   byFqcn: array<string, array{kind: string, short: string}>,
      * } $uses the parseUses() result
      */
-    private function resolveDisplayName(string $display, array $uses): string
-    {
+    private function resolveDisplayName(
+        string $display,
+        array  $uses,
+    ): string {
         if (str_starts_with($display, '\\')) {
             return ltrim($display, '\\');
         }
@@ -761,8 +784,10 @@ final class ThrowsDocblockApplier
      * @return array{display: array<string, string>, lines: list<string>}
      * @throws ValueError
      */
-    private function resolveImports(array $uses, array $names): array
-    {
+    private function resolveImports(
+        array $uses,
+        array $names,
+    ): array {
         if ([] === $names) {
             return ['display' => [], 'lines' => []];
         }
@@ -867,8 +892,14 @@ final class ThrowsDocblockApplier
      * @return null|array{0: int, 1: int, 2: list<string>}
      * @throws ValueError
      */
-    private function rewriteExistingDocblock(array $lines, int $docStart, int $docEnd, array $names, array $markers, array $imports): ?array
-    {
+    private function rewriteExistingDocblock(
+        array $lines,
+        int   $docStart,
+        int   $docEnd,
+        array $names,
+        array $markers,
+        array $imports,
+    ): ?array {
         if (1 !== preg_match('/^(\s*)/', $lines[$docStart], $indentMatch)) {
             return null;
         }
@@ -1022,8 +1053,10 @@ final class ThrowsDocblockApplier
      * @param list<string> $lines
      * @return array{0: ?int, 1: ?int, 2: ?int} [docStart, docEnd, attributeTop] (0-based)
      */
-    private function scanAbove(array $lines, int $signatureIndex): array
-    {
+    private function scanAbove(
+        array $lines,
+        int   $signatureIndex,
+    ): array {
         $docStart     = null;
         $docEnd       = null;
         $attributeTop = null;
@@ -1092,8 +1125,11 @@ final class ThrowsDocblockApplier
      * @param array{line: int, class: ?string, name: string} $target
      * @return null|array{0: int, 1: string} [signatureIndex (0-based), indent]
      */
-    private function scanCandidates(array $lines, array $target, bool $matchClass): ?array
-    {
+    private function scanCandidates(
+        array $lines,
+        array $target,
+        bool  $matchClass,
+    ): ?array {
         $shortClass     = null === $target['class'] ? null : ltrim((string) strrchr($target['class'], '\\'), '\\');
         $best           = null;
         $class          = null;

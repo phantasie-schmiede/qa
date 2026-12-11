@@ -342,8 +342,12 @@ final class XlfSorterTest extends TestCase
      * @param list<string> $unitIds
      * @param list<string> $nested
      */
-    private function group(string $id, array $unitIds, array $nested = [], string $indent = '            '): string
-    {
+    private function group(
+        string $id,
+        array  $unitIds,
+        array  $nested = [],
+        string $indent = '            ',
+    ): string {
         $opening = '' === $id
             ? "{$indent}<group\n{$indent}    restype=\"x-gettext-plurals\">\n"
             : "{$indent}<group\n{$indent}    id=\"{$id}\"\n{$indent}    restype=\"x-gettext-plurals\">\n";
@@ -408,16 +412,20 @@ final class XlfSorterTest extends TestCase
             xlf;
     }
 
-    private function unit(string $id, string $indent = '            '): string
-    {
+    private function unit(
+        string $id,
+        string $indent = '            ',
+    ): string {
         return "{$indent}<trans-unit id=\"{$id}\">\n{$indent}    <source>{$id}</source>\n{$indent}</trans-unit>\n";
     }
 
     /**
      * @throws ExpectationFailedException
      */
-    private function xlfFile(string $name, string $content): string
-    {
+    private function xlfFile(
+        string $name,
+        string $content,
+    ): string {
         $file = $this->root . '/' . $name;
         self::assertTrue(false !== file_put_contents($file, $content . "\n"));
 

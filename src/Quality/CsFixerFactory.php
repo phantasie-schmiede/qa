@@ -48,8 +48,10 @@ final class CsFixerFactory
      *                                  output data instead of code to lint)
      * @throws DirectoryNotFoundException
      */
-    public static function create(array $directories, array $excludes = []): Config
-    {
+    public static function create(
+        array $directories,
+        array $excludes = [],
+    ): Config {
         $root  = getcwd();
         $paths = array_values(array_diff($directories, $excludes));
         $paths = array_filter(
@@ -89,6 +91,7 @@ final class CsFixerFactory
             ])
             ->setRules([
                 '@PSR12'                          => true,
+                'array_indentation'               => true,
                 'attribute_empty_parentheses'     => true,
                 'binary_operator_spaces'          => [
                     'operators' => [
@@ -273,7 +276,10 @@ final class CsFixerFactory
                 'spaces_inside_parentheses'       => false,
                 'trailing_comma_in_multiline'     => [
                     'elements' => [
+                        'arguments',
+                        'array_destructuring',
                         'arrays',
+                        'parameters',
                     ],
                 ],
                 'yoda_style'                      => [

@@ -383,8 +383,10 @@ final class ThrowsFixer
      * @throws RuntimeException
      * @throws ValueError
      */
-    private function apply(ThrowsDocblockApplier $applier, array $entries): array
-    {
+    private function apply(
+        ThrowsDocblockApplier $applier,
+        array                 $entries,
+    ): array {
         $byFile = [];
 
         foreach ($entries as $entry) {
@@ -426,8 +428,10 @@ final class ThrowsFixer
      * @throws RuntimeException
      * @throws ValueError
      */
-    private function converge(ThrowsDocblockApplier $applier, string $majorMinor): array
-    {
+    private function converge(
+        ThrowsDocblockApplier $applier,
+        string                $majorMinor,
+    ): array {
         $round = 0;
 
         while (true) {
@@ -496,8 +500,10 @@ final class ThrowsFixer
      * @throws RuntimeException
      * @throws ValueError
      */
-    private function merge(ThrowsDocblockApplier $applier, array $sets): void
-    {
+    private function merge(
+        ThrowsDocblockApplier $applier,
+        array                 $sets,
+    ): void {
         $markSingleMajor = 1 < count($sets);
         $methods         = [];
 
@@ -625,8 +631,11 @@ final class ThrowsFixer
      * @throws RuntimeException
      * @throws ValueError
      */
-    private function validateAndRepair(ThrowsDocblockApplier $applier, array $matrix, array &$sets): void
-    {
+    private function validateAndRepair(
+        ThrowsDocblockApplier $applier,
+        array                 $matrix,
+        array &$sets,
+    ): void {
         for ($cycle = 1; self::MAX_REPAIR_ROUNDS >= $cycle; ++$cycle) {
             $repair = [];
 

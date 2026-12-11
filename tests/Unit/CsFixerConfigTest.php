@@ -112,6 +112,11 @@ final class CsFixerConfigTest extends TestCase
         self::assertArrayHasKey('PSBits/property_names_alignment', $rules);
         self::assertArrayHasKey('PSBits/typed_constant', $rules);
         self::assertArrayHasKey('concat_space', $rules);
+        self::assertSame(
+            ['array_destructuring', 'arrays', 'arguments', 'parameters'],
+            $rules['trailing_comma_in_multiline']['elements'],
+        );
+        self::assertTrue($rules['array_indentation']);
         self::assertArrayHasKey('global_namespace_import', $rules);
         self::assertSame(['import_classes' => true], $rules['global_namespace_import']);
         self::assertArrayNotHasKey('native_function_invocation', $rules);

@@ -41,8 +41,11 @@ final class ThrowsDocblockRule extends ThrowsDocblockRuleBase
      * @param list<string> $declared object class names, without leading backslash
      * @return list<IdentifierRuleError>
      */
-    protected function report(string $subject, array $thrown, array $declared): array
-    {
+    protected function report(
+        string $subject,
+        array  $thrown,
+        array  $declared,
+    ): array {
         if ([] === array_diff($thrown, $declared)) {
             return [];
         }

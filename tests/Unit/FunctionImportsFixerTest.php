@@ -453,8 +453,10 @@ final class FunctionImportsFixerTest extends TestCase
         self::assertSame($code, $this->fix(new FunctionImportsFixer(), $code));
     }
 
-    private function fix(FunctionImportsFixer $fixer, string $code): string
-    {
+    private function fix(
+        FunctionImportsFixer $fixer,
+        string               $code,
+    ): string {
         $tokens = Tokens::fromCode($code);
         $fixer->setWhitespacesConfig(new WhitespacesFixerConfig('    ', "\n"));
         $fixer->fix(new SplFileInfo(__FILE__), $tokens);

@@ -552,8 +552,11 @@ final class ThrowsFixerTest extends TestCase
      * @throws ExpectationFailedException
      * @throws RandomException
      */
-    private function fixtureRepo(string $coreConstraint, string $installedVersion, array $responses): string
-    {
+    private function fixtureRepo(
+        string $coreConstraint,
+        string $installedVersion,
+        array  $responses,
+    ): string {
         $root = $this->root . '/repo';
 
         foreach (['/.Build/bin', '/.Build/vendor/composer', '/.state/bin', '/Build/Quality', '/src'] as $dir) {

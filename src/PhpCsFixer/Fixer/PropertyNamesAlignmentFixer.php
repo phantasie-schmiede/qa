@@ -25,6 +25,7 @@ use SplFileInfo;
 use ValueError;
 
 use function array_key_first;
+use function array_keys;
 use function count;
 use function max;
 use function str_contains;
@@ -35,6 +36,8 @@ use function substr;
 use function substr_count;
 
 use const T_CALLABLE;
+use const T_FN;
+use const T_FUNCTION;
 use const T_NS_SEPARATOR;
 use const T_PRIVATE;
 use const T_PROTECTED;
@@ -47,8 +50,10 @@ use const T_WHITESPACE;
 
 /**
  * Aligns names of consecutive class property declarations and of consecutive
- * parameter declarations in constructor method signatures in columns, padding
- * shorter and trimming longer declarations.
+ * parameter declarations in multiline function, method, closure and arrow
+ * function signatures in columns, padding shorter and trimming longer
+ * declarations. The assignment operators of the parameter default values are
+ * aligned in one column behind the longest parameter name.
  */
 final class PropertyNamesAlignmentFixer extends AbstractFixer
 {
@@ -82,10 +87,10 @@ final class PropertyNamesAlignmentFixer extends AbstractFixer
     public function getDefinition(): FixerDefinitionInterface
     {
         return new FixerDefinition(
-            'Aligns names of consecutive class property declarations and consecutive parameter declarations in constructor method signatures in columns.',
+            'Aligns names of consecutive class property declarations and consecutive parameter declarations in multiline signatures, together with the assignment operators of their default values, in columns.',
             [
                 new CodeSample(
-                    "<?php\nclass Demo\n{\n    protected string \$defaultLabelPath = '';\n    protected string \$tableName = '';\n    protected readonly NameResolver \$nameResolver;\n}\n"
+                    "<?php\nclass Demo\n{\n    protected string \$defaultLabelPath = '';\n    protected string \$tableName = '';\n\n    public function __construct(\n        protected string \$labelPath = '',\n        protected string \$table = ''\n    ) {\n    }\n}\n",
                 ),
             ],
         );
@@ -115,8 +120,10 @@ final class PropertyNamesAlignmentFixer extends AbstractFixer
     /**
      * @throws ValueError
      */
-    protected function applyFix(SplFileInfo $file, Tokens $tokens): void
-    {
+    protected function applyFix(
+        SplFileInfo $file,
+        Tokens      $tokens,
+    ): void {
         $elementsByClass = [];
 
         foreach ((new TokensAnalyzer($tokens))->getClassyElements() as $index => $element) {
@@ -126,20 +133,25 @@ final class PropertyNamesAlignmentFixer extends AbstractFixer
 
         foreach ($elementsByClass as $elements) {
             $this->fixProperties($tokens, $elements);
-            $this->fixConstructorParameters($tokens, $elements);
         }
+
+        $this->fixParameters($tokens);
     }
 
     /**
      * Align the variable names of all candidates of a block in one column. The
      * column sits right after the longest declaration prefix of the block plus a
      * single space, so shorter declarations are padded and longer ones trimmed.
+     * The assignment operators of the default values of the aligned candidates
+     * are aligned in one column behind the longest name.
      *
-     * @param list<array{0: int, 1: int, 2: int}> $block [variableIndex, firstDeclIndex, separatorEndIndex]
+     * @param list<array{0: int, 1: int, 2: int, 3: int|null}> $block [variableIndex, firstDeclIndex, separatorEndIndex, equalIndex]
      * @throws ValueError
      */
-    private function alignBlock(Tokens $tokens, array $block): void
-    {
+    private function alignBlock(
+        Tokens $tokens,
+        array  $block,
+    ): void {
         if ([] === $block) {
             return;
         }
@@ -170,22 +182,80 @@ final class PropertyNamesAlignmentFixer extends AbstractFixer
                 [
                     T_WHITESPACE,
                     str_repeat(' ', $targetColumn - $naturalColumn + 1),
-                ]
+                ],
             );
+        }
+
+        $this->alignDefaultValues($tokens, $block, $naturalColumns, $targetColumn);
+    }
+
+    /**
+     * Aligns the assignment operators of the default values of the aligned
+     * block members that carry one in one column, one space behind the longest
+     * parameter name. Members without a default value do not take part.
+     *
+     * @param list<array{0: int, 1: int, 2: int, 3: int|null}> $block
+     * @param array<int, int>                                  $naturalColumns
+     * @throws ValueError
+     */
+    private function alignDefaultValues(
+        Tokens $tokens,
+        array  $block,
+        array  $naturalColumns,
+        int    $targetColumn,
+    ): void {
+        $nameLengths        = [];
+        $targetEqualsColumn = 0;
+
+        foreach (array_keys($naturalColumns) as $position) {
+            $equalIndex = $block[$position][3];
+
+            if (null === $equalIndex) {
+                continue;
+            }
+
+            $length                 = strlen($tokens[$block[$position][0]]->getContent());
+            $nameLengths[$position] = $length;
+            $targetEqualsColumn     = max($targetEqualsColumn, $targetColumn + $length + 1);
+        }
+
+        if ([] === $nameLengths) {
+            return;
+        }
+
+        /*
+         * The members are padded from the back: a missing whitespace between
+         * a name and its assignment is inserted, and insertAt() shifts every
+         * token index behind it - the members in front keep their positions.
+         */
+        foreach (array_reverse(array_keys($nameLengths)) as $position) {
+            $variableIndex = $block[$position][0];
+            $equalIndex    = $block[$position][3];
+            $padding       = str_repeat(' ', $targetEqualsColumn - $targetColumn - strlen($tokens[$variableIndex]->getContent()));
+
+            if ($variableIndex + 1 === $equalIndex) {
+                $tokens->insertAt($variableIndex + 1, new Token([T_WHITESPACE, $padding]));
+
+                continue;
+            }
+
+            $tokens[$variableIndex + 1] = new Token([T_WHITESPACE, $padding]);
         }
     }
 
     /**
      * @throws ValueError
      */
-    private function alignConstructorParameters(Tokens $tokens, int $functionIndex): void
-    {
+    private function alignParameters(
+        Tokens $tokens,
+        int    $functionIndex,
+    ): void {
         $openParenthesisIndex  = $tokens->getNextTokenOfKind($functionIndex, ['(']);
         $closeParenthesisIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS_BRACE, $openParenthesisIndex);
 
         $arguments = (new ArgumentsAnalyzer())->getArguments($tokens, $openParenthesisIndex, $closeParenthesisIndex);
 
-        /** @var list<array{0: int, 1: int, 2: int}> $block [variableIndex, firstDeclIndex, separatorEndIndex] */
+        /** @var list<array{0: int, 1: int, 2: int, 3: int|null}> $block [variableIndex, firstDeclIndex, separatorEndIndex, equalIndex] */
         $block = [];
 
         foreach ($arguments as $argumentStartIndex => $argumentEndIndex) {
@@ -205,7 +275,7 @@ final class PropertyNamesAlignmentFixer extends AbstractFixer
             if (!$this->isOnOwnLine($tokens, $firstDeclIndex) || !$this->isSingleLine(
                 $tokens,
                 $firstDeclIndex,
-                $declarationEndIndex
+                $declarationEndIndex,
             )) {
                 $this->alignBlock($tokens, $block);
                 $block = [];
@@ -222,6 +292,7 @@ final class PropertyNamesAlignmentFixer extends AbstractFixer
                 $variableIndex,
                 $firstDeclIndex,
                 $argumentEndIndex,
+                $this->findDefaultValueAssignment($tokens, $variableIndex, $argumentEndIndex),
             ];
         }
 
@@ -231,15 +302,18 @@ final class PropertyNamesAlignmentFixer extends AbstractFixer
     /**
      * Find the first token of the declaration of a variable.
      */
-    private function findDeclarationStart(Tokens $tokens, int $variableIndex, ?int $limit = null): int
-    {
+    private function findDeclarationStart(
+        Tokens $tokens,
+        int    $variableIndex,
+        ?int   $limit = null,
+    ): int {
         $index = $variableIndex;
 
         while (true) {
             $previousMeaningfulIndex = $tokens->getPrevMeaningfulToken($index);
 
             if (null === $previousMeaningfulIndex || (null !== $limit && $previousMeaningfulIndex <= $limit) || !$tokens[$previousMeaningfulIndex]->isGivenKind(
-                self::DECLARATION_PREFIX_TYPES
+                self::DECLARATION_PREFIX_TYPES,
             )) {
                 break;
             }
@@ -251,14 +325,43 @@ final class PropertyNamesAlignmentFixer extends AbstractFixer
     }
 
     /**
-     * @param list<array{classIndex: int, index: int, token: Token, type: string}> $elements
+     * Finds the assignment operator of a parameter default value: the first
+     * `=` after the parameter variable, with nothing but whitespace in
+     * between.
+     */
+    private function findDefaultValueAssignment(
+        Tokens $tokens,
+        int    $variableIndex,
+        int    $limit,
+    ): ?int {
+        for ($i = $variableIndex + 1; $i <= $limit; ++$i) {
+            $token = $tokens[$i];
+
+            if ($token->equals('=')) {
+                return $i;
+            }
+
+            if (!$token->isGivenKind([T_WHITESPACE])) {
+                return null;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Aligns the parameter declarations of every function, method, closure and
+     * arrow function signature; single-line signatures and declarations that
+     * do not carry their own line stay untouched.
+     *
      * @throws ValueError
      */
-    private function fixConstructorParameters(Tokens $tokens, array $elements): void
-    {
-        foreach ($elements as $element) {
-            if ('method' === $element['type'] && '__construct' === $this->getMethodName($tokens, $element['index'])) {
-                $this->alignConstructorParameters($tokens, $element['index']);
+    private function fixParameters(
+        Tokens $tokens,
+    ): void {
+        foreach ($tokens->findGivenKind([T_FUNCTION, T_FN]) as $functionIndexes) {
+            foreach (array_keys($functionIndexes) as $functionIndex) {
+                $this->alignParameters($tokens, $functionIndex);
             }
         }
     }
@@ -267,9 +370,11 @@ final class PropertyNamesAlignmentFixer extends AbstractFixer
      * @param list<array{classIndex: int, index: int, token: Token, type: string}> $elements
      * @throws ValueError
      */
-    private function fixProperties(Tokens $tokens, array $elements): void
-    {
-        /** @var list<array{0: int, 1: int, 2: int}> $block [variableIndex, firstDeclIndex, separatorEndIndex] */
+    private function fixProperties(
+        Tokens $tokens,
+        array  $elements,
+    ): void {
+        /** @var list<array{0: int, 1: int, 2: int, 3: int|null}> $block [variableIndex, firstDeclIndex, separatorEndIndex, equalIndex] */
         $block = [];
 
         foreach ($elements as $element) {
@@ -287,7 +392,7 @@ final class PropertyNamesAlignmentFixer extends AbstractFixer
             if (null === $separatorEndIndex || !$this->isOnOwnLine($tokens, $firstDeclIndex) || !$this->isSingleLine(
                 $tokens,
                 $firstDeclIndex,
-                $separatorEndIndex
+                $separatorEndIndex,
             )) {
                 $this->alignBlock($tokens, $block);
                 $block = [];
@@ -304,6 +409,7 @@ final class PropertyNamesAlignmentFixer extends AbstractFixer
                 $variableIndex,
                 $firstDeclIndex,
                 $separatorEndIndex,
+                null,
             ];
         }
 
@@ -311,27 +417,19 @@ final class PropertyNamesAlignmentFixer extends AbstractFixer
     }
 
     /**
-     * Return the name of a method or null if the function is not named.
-     */
-    private function getMethodName(Tokens $tokens, int $functionIndex): ?string
-    {
-        $nameIndex = $tokens->getNextMeaningfulToken($functionIndex);
-
-        return $tokens[$nameIndex]->isGivenKind(T_STRING) ? $tokens[$nameIndex]->getContent() : null;
-    }
-
-    /**
      * Find the terminating semicolon of a property declaration, or return null if the
      * declaration is not a simple single statement (e.g. property hooks).
      */
-    private function getPropertyEnd(Tokens $tokens, int $variableIndex): ?int
-    {
+    private function getPropertyEnd(
+        Tokens $tokens,
+        int    $variableIndex,
+    ): ?int {
         $endIndex = $tokens->getNextTokenOfKind($variableIndex, [';']);
 
         if (null === $endIndex || [] !== $tokens->findGivenKind(
             CT::T_PROPERTY_HOOK_BRACE_OPEN,
             $variableIndex,
-            $endIndex
+            $endIndex,
         )) {
             return null;
         }
@@ -344,8 +442,11 @@ final class PropertyNamesAlignmentFixer extends AbstractFixer
      *
      * @throws ValueError
      */
-    private function getVariableColumn(Tokens $tokens, int $variableIndex, int $firstDeclIndex): int
-    {
+    private function getVariableColumn(
+        Tokens $tokens,
+        int    $variableIndex,
+        int    $firstDeclIndex,
+    ): int {
         $column = 0;
 
         $previousIndex = $firstDeclIndex - 1;
@@ -370,8 +471,11 @@ final class PropertyNamesAlignmentFixer extends AbstractFixer
      * Check that only a single line break, single line comments or a separating
      * comma occur between two consecutive declarations.
      */
-    private function isGapClean(Tokens $tokens, int $afterIndex, int $beforeIndex): bool
-    {
+    private function isGapClean(
+        Tokens $tokens,
+        int    $afterIndex,
+        int    $beforeIndex,
+    ): bool {
         for ($i = $afterIndex + 1; $i < $beforeIndex; ++$i) {
             $token = $tokens[$i];
 
@@ -404,21 +508,26 @@ final class PropertyNamesAlignmentFixer extends AbstractFixer
     /**
      * Check that a declaration starts on its own line.
      */
-    private function isOnOwnLine(Tokens $tokens, int $firstDeclIndex): bool
-    {
+    private function isOnOwnLine(
+        Tokens $tokens,
+        int    $firstDeclIndex,
+    ): bool {
         $previousIndex = $firstDeclIndex - 1;
 
         return $tokens[$previousIndex]->isGivenKind(T_WHITESPACE) && str_contains(
             $tokens[$previousIndex]->getContent(),
-            "\n"
+            "\n",
         );
     }
 
     /**
      * Check that a declaration spans exactly one line.
      */
-    private function isSingleLine(Tokens $tokens, int $startIndex, int $endIndex): bool
-    {
+    private function isSingleLine(
+        Tokens $tokens,
+        int    $startIndex,
+        int    $endIndex,
+    ): bool {
         for ($i = $startIndex; $i <= $endIndex; ++$i) {
             if (str_contains($tokens[$i]->getContent(), "\n")) {
                 return false;

@@ -112,8 +112,8 @@ final class ThrowsThrowableRuleTest extends TestCase
                 13,
                 13,
                 false,
-                ['Missing\Exception']
-            )
+                ['Missing\Exception'],
+            ),
         );
 
         self::assertSame(
@@ -122,8 +122,8 @@ final class ThrowsThrowableRuleTest extends TestCase
                 14,
                 14,
                 false,
-                ['Missing\Exception']
-            )
+                ['Missing\Exception'],
+            ),
         );
     }
 
@@ -150,8 +150,8 @@ final class ThrowsThrowableRuleTest extends TestCase
                 13,
                 null,
                 false,
-                ['Missing\Exception']
-            )
+                ['Missing\Exception'],
+            ),
         );
 
         self::assertSame(
@@ -160,8 +160,8 @@ final class ThrowsThrowableRuleTest extends TestCase
                 14,
                 null,
                 false,
-                ['Missing\Exception']
-            )
+                ['Missing\Exception'],
+            ),
         );
     }
 
@@ -174,14 +174,14 @@ final class ThrowsThrowableRuleTest extends TestCase
             13,
             14,
             false,
-            ['Missing\Exception']
+            ['Missing\Exception'],
         ));
 
         self::assertNull(ThrowsThrowableRule::reportForTag(
             14,
             13,
             false,
-            ['Missing\Exception']
+            ['Missing\Exception'],
         ));
     }
 
@@ -198,14 +198,14 @@ final class ThrowsThrowableRuleTest extends TestCase
             null,
             13,
             false,
-            ['Missing\Exception']
+            ['Missing\Exception'],
         ));
 
         self::assertNull(ThrowsThrowableRule::reportForTag(
             null,
             14,
             false,
-            ['Missing\Exception']
+            ['Missing\Exception'],
         ));
 
         self::assertSame(
@@ -214,8 +214,8 @@ final class ThrowsThrowableRuleTest extends TestCase
                 null,
                 null,
                 false,
-                ['Missing\Exception']
-            )
+                ['Missing\Exception'],
+            ),
         );
     }
 

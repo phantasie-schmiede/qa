@@ -22,7 +22,7 @@ final class SiteBasedTestTraitTest extends TestCase
     {
         self::assertSame(
             ['base' => '/', 'rootPageId' => 42],
-            $this->createCarrier()->build(42, '/')
+            $this->createCarrier()->build(42, '/'),
         );
     }
 
@@ -57,7 +57,7 @@ final class SiteBasedTestTraitTest extends TestCase
             . "    label: 'German'\n"
             . "    languageId: 1\n"
             . "rootPageId: 1\n",
-            $yaml
+            $yaml,
         );
     }
 
@@ -84,7 +84,7 @@ final class SiteBasedTestTraitTest extends TestCase
             . "missing: null\n"
             . "ratio: 1.5\n"
             . "rootPageId: 1\n",
-            $yaml
+            $yaml,
         );
     }
 
@@ -96,8 +96,10 @@ final class SiteBasedTestTraitTest extends TestCase
             /**
              * @return array{base: string, rootPageId: int}
              */
-            public function build(int $rootPageId, string $base = ''): array
-            {
+            public function build(
+                int    $rootPageId,
+                string $base = '',
+            ): array {
                 return $this->buildSiteConfiguration($rootPageId, $base);
             }
 

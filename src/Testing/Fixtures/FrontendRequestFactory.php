@@ -81,7 +81,7 @@ final class FrontendRequestFactory
             [
                 'HTTP_HOST'   => 'example.com',
                 'REQUEST_URI' => '/',
-            ]
+            ],
         ))
             ->withAttribute('applicationType', SystemEnvironmentBuilder::REQUESTTYPE_FE)
             ->withAttribute('language', new SiteLanguage(0, 'en', new Uri('/'), ['title' => 'Default language']))

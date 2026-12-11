@@ -156,8 +156,10 @@ final class TypedConstantFixerTest extends TestCase
             php, $this->fix(new TypedConstantFixer(), $code));
     }
 
-    private function fix(TypedConstantFixer $fixer, string $code): string
-    {
+    private function fix(
+        TypedConstantFixer $fixer,
+        string             $code,
+    ): string {
         $tokens = Tokens::fromCode($code);
         $fixer->fix(new SplFileInfo(__FILE__), $tokens);
 

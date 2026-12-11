@@ -32,7 +32,7 @@ if (version_compare(VersionNumberUtility::getNumericTypo3Version(), '14.0.0', '>
     readonly class FakeLanguageServiceFactory extends LanguageServiceFactory implements SingletonInterface
     {
         public function __construct(
-            private LanguageService $languageService
+            private LanguageService $languageService,
         ) {
         }
 
@@ -50,7 +50,7 @@ if (version_compare(VersionNumberUtility::getNumericTypo3Version(), '14.0.0', '>
     class FakeLanguageServiceFactory extends LanguageServiceFactory implements SingletonInterface
     {
         public function __construct(
-            private LanguageService $languageService
+            private LanguageService $languageService,
         ) {
         }
 

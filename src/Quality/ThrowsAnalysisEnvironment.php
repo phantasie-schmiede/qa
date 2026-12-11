@@ -106,8 +106,10 @@ final class ThrowsAnalysisEnvironment
      * @throws RuntimeException
      * @throws UnexpectedValueException
      */
-    public function prepare(string $core, string $tooling): void
-    {
+    public function prepare(
+        string $core,
+        string $tooling,
+    ): void {
         $this->copyTree($this->repoRoot, $this->root, true);
         $data = json_decode((string) file_get_contents($this->repoRoot . '/composer.json'), true);
 
@@ -223,8 +225,10 @@ final class ThrowsAnalysisEnvironment
      * @throws RuntimeException
      * @throws UnexpectedValueException
      */
-    public function snapshotTooling(string $source, string $destination): void
-    {
+    public function snapshotTooling(
+        string $source,
+        string $destination,
+    ): void {
         $this->copyTree($source, $destination, false);
     }
 
@@ -232,8 +236,12 @@ final class ThrowsAnalysisEnvironment
      * @throws RuntimeException
      * @throws UnexpectedValueException
      */
-    private function copyTree(string $source, string $destination, bool $track, string $relative = ''): void
-    {
+    private function copyTree(
+        string $source,
+        string $destination,
+        bool   $track,
+        string $relative = '',
+    ): void {
         if (!is_dir($destination) && !mkdir($destination, 0755, true)) {
             throw new RuntimeException('could not create ' . $destination);
         }
@@ -266,8 +274,10 @@ final class ThrowsAnalysisEnvironment
     }
 
     /** @throws RuntimeException */
-    private function write(string $file, string $content): void
-    {
+    private function write(
+        string $file,
+        string $content,
+    ): void {
         if (false === file_put_contents($file, $content)) {
             throw new RuntimeException('could not write ' . $file);
         }

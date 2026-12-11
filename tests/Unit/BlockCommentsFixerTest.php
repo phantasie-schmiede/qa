@@ -111,8 +111,10 @@ final class BlockCommentsFixerTest extends TestCase
         self::assertSame($code, $this->fix(new BlockCommentsFixer(), $code));
     }
 
-    private function fix(BlockCommentsFixer $fixer, string $code): string
-    {
+    private function fix(
+        BlockCommentsFixer $fixer,
+        string             $code,
+    ): string {
         $tokens = Tokens::fromCode($code);
         $fixer->fix(new SplFileInfo(__FILE__), $tokens);
 

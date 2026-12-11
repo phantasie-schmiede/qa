@@ -42,11 +42,17 @@ final class PhpcsRulesetTest extends TestCase
      * @throws ExpectationFailedException
      * @throws RuntimeException
      */
-    public function testTheSharedRulesetCarriesOnlyTheSlevomatBlockControlStructureSpacingSniff(): void
+    public function testTheSharedRulesetCarriesTheSlevomatSpacingAndMethodSignatureSniffs(): void
     {
         $config  = new Config(['--standard=' . __DIR__ . '/../../Resources/Quality/phpcs.xml']);
         $ruleset = new Ruleset($config);
 
-        self::assertSame(['SlevomatCodingStandard\Sniffs\ControlStructures\BlockControlStructureSpacingSniff'], array_keys($ruleset->sniffs));
+        self::assertSame(
+            [
+                'SlevomatCodingStandard\Sniffs\Classes\RequireMultiLineMethodSignatureSniff',
+                'SlevomatCodingStandard\Sniffs\ControlStructures\BlockControlStructureSpacingSniff',
+            ],
+            array_keys($ruleset->sniffs),
+        );
     }
 }

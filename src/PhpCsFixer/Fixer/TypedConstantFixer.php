@@ -62,7 +62,7 @@ final class TypedConstantFixer extends AbstractFixer
             'Adds a type declaration to class constants with scalar or array literal values.',
             [
                 new CodeSample(
-                    "<?php\nclass Demo\n{\n    const LIMIT = 10;\n    const NAME = 'demo';\n}\n"
+                    "<?php\nclass Demo\n{\n    const LIMIT = 10;\n    const NAME = 'demo';\n}\n",
                 ),
             ],
         );
@@ -95,8 +95,10 @@ final class TypedConstantFixer extends AbstractFixer
      *
      * @throws LogicException
      */
-    protected function applyFix(SplFileInfo $file, Tokens $tokens): void
-    {
+    protected function applyFix(
+        SplFileInfo $file,
+        Tokens      $tokens,
+    ): void {
         $iterations = 0;
 
         do {
@@ -157,8 +159,10 @@ final class TypedConstantFixer extends AbstractFixer
      *     values: list<array{start: int, end: int}>
      * }
      */
-    private function findConstantStatement(Tokens $tokens, int $constIndex): ?array
-    {
+    private function findConstantStatement(
+        Tokens $tokens,
+        int    $constIndex,
+    ): ?array {
         $end = null;
 
         for ($i = $constIndex; $i < $tokens->count(); ++$i) {
@@ -278,8 +282,10 @@ final class TypedConstantFixer extends AbstractFixer
      *
      * @param array{values: list<array{start: int, end: int}>} $statement
      */
-    private function inferStatementType(Tokens $tokens, array $statement): ?string
-    {
+    private function inferStatementType(
+        Tokens $tokens,
+        array  $statement,
+    ): ?string {
         $type = null;
 
         foreach ($statement['values'] as $value) {
@@ -303,8 +309,11 @@ final class TypedConstantFixer extends AbstractFixer
      * the two-token case of - plus a number token. A value that is
      * exactly one array literal - whatever it contains - is an array.
      */
-    private function inferType(Tokens $tokens, int $valueStart, int $valueEnd): ?string
-    {
+    private function inferType(
+        Tokens $tokens,
+        int    $valueStart,
+        int    $valueEnd,
+    ): ?string {
         $valueTokens = [];
 
         for ($i = $valueStart; $i <= $valueEnd; ++$i) {
@@ -373,8 +382,10 @@ final class TypedConstantFixer extends AbstractFixer
      * const NAME = ... has one meaningful token between the const keyword
      * and the =; const TYPE NAME = ... has two.
      */
-    private function isAlreadyTyped(Tokens $tokens, int $constIndex): bool
-    {
+    private function isAlreadyTyped(
+        Tokens $tokens,
+        int    $constIndex,
+    ): bool {
         $equals = $tokens->getNextTokenOfKind($constIndex, ['=']);
 
         if (null === $equals) {

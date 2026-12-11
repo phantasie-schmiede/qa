@@ -311,8 +311,11 @@ final class Application
      * @param list<string> $standard
      * @return array{missing: list<string>, extra: list<string>, duplicates: list<string>, order: bool}
      */
-    private static function aggregateDeviations(array $actual, array $standard, bool $checkOrder): array
-    {
+    private static function aggregateDeviations(
+        array $actual,
+        array $standard,
+        bool  $checkOrder,
+    ): array {
         $counts     = array_count_values($actual);
         $duplicates = array_keys(array_filter($counts, static fn(int $count): bool => 1 < $count));
         $unique     = array_values(array_unique($actual));
@@ -338,8 +341,10 @@ final class Application
      * @return array<string, list<string>>
      * @throws UnexpectedValueException
      */
-    private static function aggregateStandards(array $scripts, string $root): array
-    {
+    private static function aggregateStandards(
+        array  $scripts,
+        string $root,
+    ): array {
         $lintAll = array_values(array_filter(
             self::LINT_ALL_MEMBERS,
             static fn(string $member): bool => isset($scripts[ltrim($member, '@')]),
@@ -403,8 +408,10 @@ final class Application
      * @param array<string, array{action: string, command: string}> $actions
      * @throws JsonException
      */
-    private static function applyNpmScriptActions(string $content, array $actions): string
-    {
+    private static function applyNpmScriptActions(
+        string $content,
+        array  $actions,
+    ): string {
         $data    = json_decode($content, false, 512, JSON_THROW_ON_ERROR);
         $scripts = (array) ($data->scripts ?? []);
 
@@ -504,8 +511,10 @@ final class Application
         }
     }
 
-    private static function filesIdentical(string $a, string $b): bool
-    {
+    private static function filesIdentical(
+        string $a,
+        string $b,
+    ): bool {
         if (!is_file($a) || !is_file($b)) {
             return false;
         }
@@ -548,8 +557,10 @@ final class Application
     /**
      * @throws UnexpectedValueException
      */
-    private static function hasTests(string $root, string $suite): bool
-    {
+    private static function hasTests(
+        string $root,
+        string $suite,
+    ): bool {
         $directory = $root . '/Tests/' . $suite;
 
         if (!is_dir($directory)) {
@@ -627,8 +638,11 @@ final class Application
      * @param list<string>|string|bool           $value
      * @return array<string, list<string>|string|bool>
      */
-    private static function insertSorted(array $scripts, string $name, array|string|bool $value): array
-    {
+    private static function insertSorted(
+        array             $scripts,
+        string            $name,
+        array|string|bool $value,
+    ): array {
         $result = [];
 
         foreach ($scripts as $key => $existing) {
@@ -660,8 +674,10 @@ final class Application
      * @throws RuntimeException
      * @throws UnexpectedValueException
      */
-    private static function npmScriptActions(string $root, bool $force = false): array
-    {
+    private static function npmScriptActions(
+        string $root,
+        bool   $force = false,
+    ): array {
         $file = $root . '/package.json';
 
         if (!is_file($file) || !self::hasHtmlXmlFiles($root)) {
@@ -714,8 +730,10 @@ final class Application
      * @throws RuntimeException
      * @throws UnexpectedValueException
      */
-    private static function npmScriptConflicts(string $root, bool $force = false): array
-    {
+    private static function npmScriptConflicts(
+        string $root,
+        bool   $force = false,
+    ): array {
         $conflicts = [];
 
         foreach (self::npmScriptActions($root, $force) as $name => $action) {
@@ -732,8 +750,10 @@ final class Application
      * composer scripts for the node tooling are thin proxies and only apply
      * when the npm script they wrap exists.
      */
-    private static function npmScriptDefined(string $root, string $script): bool
-    {
+    private static function npmScriptDefined(
+        string $root,
+        string $script,
+    ): bool {
         $file = $root . '/package.json';
 
         if (!is_file($file)) {
@@ -801,8 +821,11 @@ final class Application
      * @param array{missing: list<string>, extra: list<string>, duplicates: list<string>, order: bool} $deviation
      * @param list<string>                                                                             $standard
      */
-    private static function printAggregateStandard(string $aggregate, array $deviation, array $standard): void
-    {
+    private static function printAggregateStandard(
+        string $aggregate,
+        array  $deviation,
+        array  $standard,
+    ): void {
         if ([] !== $deviation['missing']) {
             echo '  missing: ' . implode(', ', $deviation['missing']) . "\n";
         }
@@ -829,8 +852,10 @@ final class Application
         echo "    \"{$aggregate}\": [\n" . implode("\n", $members) . "\n    ]\n";
     }
 
-    private static function relative(string $root, string $path): string
-    {
+    private static function relative(
+        string $root,
+        string $path,
+    ): string {
         $prefix = $root . '/';
 
         return str_starts_with($path, $prefix) ? substr($path, strlen($prefix)) : $path;
@@ -878,8 +903,10 @@ final class Application
      * @throws RuntimeException
      * @throws UnexpectedValueException
      */
-    private static function scriptApplicable(array $script, string $root): bool
-    {
+    private static function scriptApplicable(
+        array  $script,
+        string $root,
+    ): bool {
         $condition = $script['condition'];
 
         if (str_starts_with($condition, 'tests:')) {
@@ -967,8 +994,11 @@ final class Application
      * @throws RuntimeException
      * @throws UnexpectedValueException
      */
-    private static function sync(string $root, bool $dryRun = false, bool $force = false): int
-    {
+    private static function sync(
+        string $root,
+        bool   $dryRun = false,
+        bool   $force = false,
+    ): int {
         $hook     = self::hookPath($root);
         $workflow = self::callerWorkflow($root);
         $files    = [$workflow => self::callerWorkflowTemplate()];
@@ -1117,8 +1147,10 @@ final class Application
      *
      * @throws RuntimeException
      */
-    private static function syncAllowPlugins(string $root, bool $dryRun = false): void
-    {
+    private static function syncAllowPlugins(
+        string $root,
+        bool   $dryRun = false,
+    ): void {
         $file = $root . '/composer.json';
         $data = json_decode((string) file_get_contents($file), true);
 
@@ -1165,8 +1197,10 @@ final class Application
      *
      * @throws RuntimeException
      */
-    private static function syncGitignore(string $root, bool $dryRun = false): void
-    {
+    private static function syncGitignore(
+        string $root,
+        bool   $dryRun = false,
+    ): void {
         $file     = $root . '/.gitignore';
         $content  = is_file($file) ? (string) file_get_contents($file) : '';
         $existing = [];
@@ -1204,8 +1238,11 @@ final class Application
      * @throws JsonException
      * @throws RuntimeException
      */
-    private static function syncNpmScripts(string $root, bool $dryRun = false, bool $force = false): void
-    {
+    private static function syncNpmScripts(
+        string $root,
+        bool   $dryRun = false,
+        bool   $force = false,
+    ): void {
         $actions = self::npmScriptActions($root, $force);
 
         if ([] === $actions) {
@@ -1247,8 +1284,10 @@ final class Application
      * @throws RuntimeException
      * @throws UnexpectedValueException
      */
-    private static function syncScripts(string $root, bool $dryRun = false): void
-    {
+    private static function syncScripts(
+        string $root,
+        bool   $dryRun = false,
+    ): void {
         $file = $root . '/composer.json';
         $data = json_decode((string) file_get_contents($file), true);
 
@@ -1554,8 +1593,10 @@ final class Application
     /**
      * @throws RuntimeException
      */
-    private static function xlf(string $root, bool $apply): int
-    {
+    private static function xlf(
+        string $root,
+        bool   $apply,
+    ): int {
         $sorter = new XlfSorter();
         $files  = XlfSorter::findFiles($root);
 

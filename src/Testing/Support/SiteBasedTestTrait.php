@@ -42,8 +42,10 @@ trait SiteBasedTestTrait
     /**
      * @return array{base: string, rootPageId: int}
      */
-    protected function buildSiteConfiguration(int $rootPageId, string $base = ''): array
-    {
+    protected function buildSiteConfiguration(
+        int    $rootPageId,
+        string $base = '',
+    ): array {
         return [
             'base'       => $base,
             'rootPageId' => $rootPageId,
@@ -92,8 +94,10 @@ trait SiteBasedTestTrait
      *
      * @param array<array-key, mixed> $data
      */
-    private function dumpYaml(array $data, int $level = 0): string
-    {
+    private function dumpYaml(
+        array $data,
+        int   $level = 0,
+    ): string {
         if ([] === $data) {
             return "{}\n";
         }

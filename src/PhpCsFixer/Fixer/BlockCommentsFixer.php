@@ -57,7 +57,7 @@ final class BlockCommentsFixer extends AbstractFixer
             'Converts consecutive whole-line // or # comments into a single /* ... */ block comment.',
             [
                 new CodeSample(
-                    "<?php\n// line one\n// line two\nfoo();\n"
+                    "<?php\n// line one\n// line two\nfoo();\n",
                 ),
             ],
         );
@@ -90,8 +90,10 @@ final class BlockCommentsFixer extends AbstractFixer
      *
      * @throws ValueError
      */
-    protected function applyFix(SplFileInfo $file, Tokens $tokens): void
-    {
+    protected function applyFix(
+        SplFileInfo $file,
+        Tokens      $tokens,
+    ): void {
         $runs = $this->findCommentRuns($tokens);
 
         foreach (array_reverse($runs) as [$start, $end]) {
@@ -201,8 +203,10 @@ final class BlockCommentsFixer extends AbstractFixer
      *
      * @throws ValueError
      */
-    private function getLineIndent(Tokens $tokens, int $index): string
-    {
+    private function getLineIndent(
+        Tokens $tokens,
+        int    $index,
+    ): string {
         $prevIndex = $index - 1;
 
         if (0 > $prevIndex || !$tokens[$prevIndex]->isGivenKind(T_WHITESPACE)) {
@@ -232,8 +236,10 @@ final class BlockCommentsFixer extends AbstractFixer
      * nothing but whitespace containing a newline - or the end of the
      * file - follows it.
      */
-    private function isWholeLineComment(Tokens $tokens, int $index): bool
-    {
+    private function isWholeLineComment(
+        Tokens $tokens,
+        int    $index,
+    ): bool {
         // the comment must start on its own line
         $prevIndex = $index - 1;
 

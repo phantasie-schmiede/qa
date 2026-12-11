@@ -577,8 +577,10 @@ final class ClassPhpdocCleanupFixerTest extends TestCase
             php, $this->fix(new ClassPhpdocCleanupFixer(), $code));
     }
 
-    private function fix(ClassPhpdocCleanupFixer $fixer, string $code): string
-    {
+    private function fix(
+        ClassPhpdocCleanupFixer $fixer,
+        string                  $code,
+    ): string {
         $tokens = Tokens::fromCode($code);
         $fixer->fix(new SplFileInfo(__FILE__), $tokens);
 

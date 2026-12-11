@@ -97,7 +97,7 @@ final class ClassBlockSeparationFixer extends AbstractFixer implements Configura
             'Ensures exactly one blank line between trait import, constant and property blocks in class-like structures.',
             [
                 new CodeSample(
-                    "<?php\nclass Demo\n{\n    use FirstTrait;\n\n\n    const FLAG = true;\n\n    private string \$name;\n}\n"
+                    "<?php\nclass Demo\n{\n    use FirstTrait;\n\n\n    const FLAG = true;\n\n    private string \$name;\n}\n",
                 ),
             ],
         );
@@ -127,8 +127,10 @@ final class ClassBlockSeparationFixer extends AbstractFixer implements Configura
     /**
      * @throws PregException
      */
-    protected function applyFix(SplFileInfo $file, Tokens $tokens): void
-    {
+    protected function applyFix(
+        SplFileInfo $file,
+        Tokens      $tokens,
+    ): void {
         foreach ($this->getElementsByClass($tokens) as $class) {
             $elements = $class['elements'];
 
@@ -202,8 +204,12 @@ final class ClassBlockSeparationFixer extends AbstractFixer implements Configura
     /**
      * @throws PregException
      */
-    private function correctLineBreaks(Tokens $tokens, int $startIndex, int $endIndex, int $reqLineCount): void
-    {
+    private function correctLineBreaks(
+        Tokens $tokens,
+        int    $startIndex,
+        int    $endIndex,
+        int    $reqLineCount,
+    ): void {
         $lineEnding = $this->whitespacesConfig->getLineEnding();
 
         ++$startIndex;
@@ -244,8 +250,11 @@ final class ClassBlockSeparationFixer extends AbstractFixer implements Configura
     /**
      * @param _Class $class
      */
-    private function determineRequiredLineCount(Tokens $tokens, array $class, int $elementIndex): int
-    {
+    private function determineRequiredLineCount(
+        Tokens $tokens,
+        array  $class,
+        int    $elementIndex,
+    ): int {
         // Begin of customization
         $currentType  = $class['elements'][$elementIndex]['type'];
         $previousType = $class['elements'][$elementIndex + 1]['type'];
@@ -297,8 +306,11 @@ final class ClassBlockSeparationFixer extends AbstractFixer implements Configura
         return $tokens[$aboveElementDocCandidateIndex]->isGivenKind([\T_DOC_COMMENT, CT::T_ATTRIBUTE_CLOSE]) ? 2 : 1;
     }
 
-    private function findCommentBlockStart(Tokens $tokens, int $start, int $elementAboveEnd): int
-    {
+    private function findCommentBlockStart(
+        Tokens $tokens,
+        int    $start,
+        int    $elementAboveEnd,
+    ): int {
         for ($i = $start; $i > $elementAboveEnd; --$i) {
             if ($tokens[$i]->isGivenKind(CT::T_ATTRIBUTE_CLOSE)) {
                 $start = $i = $tokens->findBlockStart(Tokens::BLOCK_TYPE_ATTRIBUTE, $i);
@@ -329,8 +341,11 @@ final class ClassBlockSeparationFixer extends AbstractFixer implements Configura
      * @param _Class $class
      * @throws PregException
      */
-    private function fixSpaceAboveClassElement(Tokens $tokens, array $class, int $elementIndex): void
-    {
+    private function fixSpaceAboveClassElement(
+        Tokens $tokens,
+        array  $class,
+        int    $elementIndex,
+    ): void {
         assert(isset($class['elements'][$elementIndex]));
         $element         = $class['elements'][$elementIndex];
         $elementAboveEnd = isset($class['elements'][$elementIndex + 1]) ? $class['elements'][$elementIndex + 1]['end'] : 0;
@@ -413,8 +428,10 @@ final class ClassBlockSeparationFixer extends AbstractFixer implements Configura
      * @param _Class $class
      * @throws PregException
      */
-    private function fixSpaceBelowClassElement(Tokens $tokens, array $class): void
-    {
+    private function fixSpaceBelowClassElement(
+        Tokens $tokens,
+        array  $class,
+    ): void {
         $element = $class['elements'][0];
 
         // if this is last element fix; fix to the class end `}` here if appropriate
@@ -465,8 +482,11 @@ final class ClassBlockSeparationFixer extends AbstractFixer implements Configura
     /**
      * including trailing single line comments if belonging to the class element.
      */
-    private function getFirstTokenIndexOfClassElement(Tokens $tokens, int $classOpen, int $elementIndex): int
-    {
+    private function getFirstTokenIndexOfClassElement(
+        Tokens $tokens,
+        int    $classOpen,
+        int    $elementIndex,
+    ): int {
         $firstElementAttributeIndex = $elementIndex;
 
         do {
@@ -485,8 +505,13 @@ final class ClassBlockSeparationFixer extends AbstractFixer implements Configura
     /**
      * including trailing single line comments if belonging to the class element.
      */
-    private function getLastTokenIndexOfClassElement(Tokens $tokens, int $classIndex, int $elementIndex, string $elementType, TokensAnalyzer $tokensAnalyzer): int
-    {
+    private function getLastTokenIndexOfClassElement(
+        Tokens         $tokens,
+        int            $classIndex,
+        int            $elementIndex,
+        string         $elementType,
+        TokensAnalyzer $tokensAnalyzer,
+    ): int {
         // find last token of the element
         if ('method' === $elementType && !$tokens[$classIndex]->isGivenKind(\T_INTERFACE)) {
             $attributes = $tokensAnalyzer->getMethodAttributes($elementIndex);
@@ -539,8 +564,11 @@ final class ClassBlockSeparationFixer extends AbstractFixer implements Configura
         return $elementEndIndex;
     }
 
-    private function getLineBreakCount(Tokens $tokens, int $startIndex, int $endIndex): int
-    {
+    private function getLineBreakCount(
+        Tokens $tokens,
+        int    $startIndex,
+        int    $endIndex,
+    ): int {
         $lineCount = 0;
 
         for ($i = $startIndex; $i < $endIndex; ++$i) {

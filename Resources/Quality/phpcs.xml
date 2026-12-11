@@ -1,8 +1,23 @@
 <?xml version="1.0"?>
 <ruleset name="PSBits">
-    <description>Shared PSBits PHP_CodeSniffer ruleset: one blank line around block control structures, none at the edges of a scope (the Slevomat control-structure spacing rule with its default settings, if/elseif/else and try/catch/finally chains stay together).</description>
+    <description>Shared PSBits PHP_CodeSniffer ruleset: one blank line around block control structures, none at the edges of a scope (the Slevomat control-structure spacing rule with its default settings, if/elseif/else and try/catch/finally chains stay together), and method signatures with two or more parameters split so that each parameter carries its own line (the Slevomat require-multi-line method signature rule with minParametersCount 2; the PHP-CS-Fixer run adds the trailing commas and normalizes the spacing).</description>
 
     <arg name="extensions" value="php"/>
 
+    <rule ref="SlevomatCodingStandard.Classes.RequireMultiLineMethodSignature">
+        <properties>
+            <property name="minParametersCount" value="2"/>
+        </properties>
+    </rule>
+
     <rule ref="SlevomatCodingStandard.ControlStructures.BlockControlStructureSpacing"/>
+
+    <!--
+        SlevomatCodingStandard.Functions.RequireMultiLineCall is deliberately
+        absent: under PHP_CodeSniffer 4, which tokenizes heredoc and nowdoc
+        bodies line by line, its fixer adds an indentation level after every
+        blank line inside such a string when the string is an argument of a
+        wrapped call, corrupting the string content. Call wrapping is
+        revisited once upstream fixes the sniff.
+    -->
 </ruleset>

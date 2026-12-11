@@ -186,8 +186,11 @@ final class ApplicationTest extends TestCase
      * @throws ExpectationFailedException
      */
     #[DataProvider('invalidAggregates')]
-    public function testCheckFailsOnInvalidAggregateWithoutSyncRewritingIt(string $aggregate, array $members, string $reason): void
-    {
+    public function testCheckFailsOnInvalidAggregateWithoutSyncRewritingIt(
+        string $aggregate,
+        array  $members,
+        string $reason,
+    ): void {
         $this->writeCsFixerShim();
         $this->writeRepositoryFixtures([], false);
         chdir($this->root);
@@ -390,8 +393,11 @@ final class ApplicationTest extends TestCase
      * @throws JsonException
      */
     #[DataProvider('devRequirementConstraints')]
-    public function testDevRequirementBranchCoverage(string $actual, string $core, bool $warning): void
-    {
+    public function testDevRequirementBranchCoverage(
+        string $actual,
+        string $core,
+        bool   $warning,
+    ): void {
         chdir($this->root);
         $this->sync();
         $file                = $this->root . '/composer.json';
@@ -458,8 +464,10 @@ final class ApplicationTest extends TestCase
      * @throws JsonException
      */
     #[DataProvider('redundantDevConstraints')]
-    public function testRedundantDevRequirements(string $actual, bool $warning): void
-    {
+    public function testRedundantDevRequirements(
+        string $actual,
+        bool   $warning,
+    ): void {
         chdir($this->root);
         $this->sync();
         $file                = $this->root . '/composer.json';
@@ -1191,8 +1199,10 @@ final class ApplicationTest extends TestCase
 
     /** @throws ExpectationFailedException */
     #[DataProvider('conflictingPaths')]
-    public function testSyncPreservesConflictsBeforeWritingAnything(string $path, string $kind): void
-    {
+    public function testSyncPreservesConflictsBeforeWritingAnything(
+        string $path,
+        string $kind,
+    ): void {
         chdir($this->root);
         $destination = $this->root . '/' . $path;
 
@@ -1520,8 +1530,10 @@ final class ApplicationTest extends TestCase
      * @param list<string>          $scripts
      * @param array<string, string> $commands
      */
-    private function writeNpmScripts(array $scripts, array $commands = self::PRETTIER_RUNNER_COMMANDS): void
-    {
+    private function writeNpmScripts(
+        array $scripts,
+        array $commands = self::PRETTIER_RUNNER_COMMANDS,
+    ): void {
         $commands = array_intersect_key($commands, array_flip($scripts));
         $data     = ['name' => 'fixture-extension', 'scripts' => array_merge(array_fill_keys($scripts, 'echo ok'), $commands)];
         file_put_contents(
@@ -1544,8 +1556,12 @@ final class ApplicationTest extends TestCase
     /**
      * @param array<string, string|list<string>> $scripts
      */
-    private function writeRepositoryFixtures(array $scripts = self::BASE_SCRIPTS, bool $withXlf = true, bool $withPhpstan = true, bool $withAllowPlugins = true): void
-    {
+    private function writeRepositoryFixtures(
+        array $scripts = self::BASE_SCRIPTS,
+        bool  $withXlf = true,
+        bool  $withPhpstan = true,
+        bool  $withAllowPlugins = true,
+    ): void {
         if ($withAllowPlugins) {
             $this->writeComposerJson($scripts);
         } else {

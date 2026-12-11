@@ -209,8 +209,10 @@ final class PhpToolsTest extends TestCase
      * @throws LogicException
      * @throws RuntimeException
      */
-    private function runTools(string $mode, array $paths = []): array
-    {
+    private function runTools(
+        string $mode,
+        array  $paths = [],
+    ): array {
         if (is_file($this->root . '/stub.log')) {
             unlink($this->root . '/stub.log');
         }
@@ -248,8 +250,10 @@ final class PhpToolsTest extends TestCase
         file_put_contents($qualityDir . '/.phpcs.xml.dist', '<?xml version="1.0"?>\n<ruleset name="fixture">\n</ruleset>\n');
     }
 
-    private function writeStub(string $tool, int $exitCode): void
-    {
+    private function writeStub(
+        string $tool,
+        int    $exitCode,
+    ): void {
         $stub = $this->root . '/.Build/bin/' . $tool;
         file_put_contents(
             $stub,

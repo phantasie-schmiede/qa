@@ -77,8 +77,11 @@ abstract class ThrowsDocblockRuleBase implements MultipleNodeTypesRule
      * @param list<string> $thrown   object class names, without leading backslash
      * @param list<string> $declared object class names, without leading backslash
      */
-    protected static function message(string $subject, array $thrown, array $declared): string
-    {
+    protected static function message(
+        string $subject,
+        array  $thrown,
+        array  $declared,
+    ): string {
         return sprintf(
             '%s @throws do not match the thrown exceptions: expected %s, declared %s.',
             $subject,
@@ -136,8 +139,10 @@ abstract class ThrowsDocblockRuleBase implements MultipleNodeTypesRule
         ];
     }
 
-    public function processNode(Node $node, Scope $scope): array
-    {
+    public function processNode(
+        Node  $node,
+        Scope $scope,
+    ): array {
         /*
          * The registry only dispatches the node types listed in
          * getNodeTypes(), so the union is the actual input type here.
@@ -183,8 +188,10 @@ abstract class ThrowsDocblockRuleBase implements MultipleNodeTypesRule
     /**
      * @return list<IdentifierRuleError>
      */
-    protected function processReturnStatements(MethodReturnStatementsNode|FunctionReturnStatementsNode $node, Scope $scope): array
-    {
+    protected function processReturnStatements(
+        MethodReturnStatementsNode|FunctionReturnStatementsNode $node,
+        Scope                                                   $scope,
+    ): array {
         if ($node instanceof MethodReturnStatementsNode) {
             if ($node->getMethodReflection()->isAbstract()->yes()) {
                 /*
@@ -232,7 +239,11 @@ abstract class ThrowsDocblockRuleBase implements MultipleNodeTypesRule
      * @param list<string> $declared object class names, without leading backslash
      * @return list<IdentifierRuleError>
      */
-    abstract protected function report(string $subject, array $thrown, array $declared): array;
+    abstract protected function report(
+        string $subject,
+        array  $thrown,
+        array  $declared,
+    ): array;
 
     /**
      * @param list<ThrowPoint> $points
