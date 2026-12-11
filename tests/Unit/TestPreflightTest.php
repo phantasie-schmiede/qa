@@ -445,7 +445,8 @@ SH);
         return $target . '/Testing/Scripts';
     }
 
-    /** @param list<string> $command
+    /**
+     * @param list<string>          $command
      * @param array<string, string> $environment
      * @return array{int, string}
      * @throws Exception
@@ -482,7 +483,8 @@ SH);
         ];
     }
 
-    /** @param list<string> $arguments
+    /**
+     * @param list<string>          $arguments
      * @param array<string, string> $environment
      * @return array{int, string}
      * @throws Exception

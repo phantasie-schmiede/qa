@@ -17,6 +17,7 @@ use PSBits\Qa\PhpCsFixer\Fixer\AlphabeticalArrayKeysFixer;
 use PSBits\Qa\PhpCsFixer\Fixer\BlockCommentsFixer;
 use PSBits\Qa\PhpCsFixer\Fixer\ClassBlockSeparationFixer;
 use PSBits\Qa\PhpCsFixer\Fixer\ClassPhpdocCleanupFixer;
+use PSBits\Qa\PhpCsFixer\Fixer\DocblockOpeningFixer;
 use PSBits\Qa\PhpCsFixer\Fixer\EmptyCommentsFixer;
 use PSBits\Qa\PhpCsFixer\Fixer\FunctionImportsFixer;
 use PSBits\Qa\PhpCsFixer\Fixer\MultilineArraysFixer;
@@ -85,6 +86,7 @@ final class CsFixerFactory
                 new BlockCommentsFixer(),
                 new ClassBlockSeparationFixer(),
                 new ClassPhpdocCleanupFixer(),
+                new DocblockOpeningFixer(),
                 new EmptyCommentsFixer(),
                 new FunctionImportsFixer(),
                 new MultilineArraysFixer(),
@@ -267,6 +269,7 @@ final class CsFixerFactory
                     ],
                 ],
                 'PSBits/class_phpdoc_cleanup'     => true,
+                'PSBits/docblock_opening'         => true,
                 'PSBits/empty_comments'           => true,
                 'PSBits/function_imports'         => true,
                 'PSBits/multiline_arrays'         => true,

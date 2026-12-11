@@ -115,6 +115,7 @@ final class CsFixerConfigTest extends TestCase
         self::assertArrayHasKey('PSBits/block_comments', $rules);
         self::assertArrayHasKey('PSBits/class_block_separation', $rules);
         self::assertArrayHasKey('PSBits/class_phpdoc_cleanup', $rules);
+        self::assertArrayHasKey('PSBits/docblock_opening', $rules);
         self::assertArrayHasKey('PSBits/empty_comments', $rules);
         self::assertArrayHasKey('PSBits/function_imports', $rules);
         self::assertArrayHasKey('PSBits/multiline_arrays', $rules);
